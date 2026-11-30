@@ -184,7 +184,7 @@ export function importSnapshot(c: Component, files: Snapshot, at = now()): Impor
       if (kept.length)
         result.notes.push({
           component: c.id,
-          message: `${lang}: kept the tool's newer accepted value for ${kept.length} ${kept.length === 1 ? "key" : "keys"} that differ in the repository (${kept.slice(0, 5).join(", ")}${kept.length > 5 ? ", …" : ""})`,
+          message: `${lang}: kept the tool's newer accepted value for ${kept.length} ${kept.length === 1 ? "key" : "keys"} that differ in the repository (${kept.slice(0, 5).map((key) => JSON.stringify(key)).join(", ")}${kept.length > 5 ? ", …" : ""})`,
         });
     }
   });

@@ -522,9 +522,13 @@ form.inline {
 }
 .matrix-wrap {
   min-width: 0;
+  /* Many target languages on a narrow card: the table scrolls inside the
+     card instead of running out of it. */
+  overflow-x: auto;
 }
 .matrix {
   width: 100%;
+  min-width: 640px;
   table-layout: fixed;
   border-collapse: collapse;
   font-size: 14px;
@@ -575,9 +579,12 @@ form.inline {
   width: 140px;
   white-space: nowrap;
 }
-.matrix thead th.target {
-  width: 230px;
+.matrix thead th.part {
+  width: 24%;
 }
+/* The language columns share the rest; a fixed width per language made the
+   table wider than the card once five languages were offered, and squeezed
+   the part column to nothing. */
 .texts-line {
   display: inline-flex;
   align-items: center;
@@ -623,7 +630,8 @@ form.inline {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 116px;
+  width: 100%;
+  max-width: 116px;
   color: var(--text);
   border-radius: 4px;
 }
@@ -714,6 +722,7 @@ form.inline {
   .matrix,
   .matrix tbody {
     display: block;
+    min-width: 0;
   }
   .matrix tr {
     display: grid;

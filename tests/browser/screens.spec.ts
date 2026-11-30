@@ -11,6 +11,8 @@ test.skip(!dir, "SCREENSHOTS_DIR not set");
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 1000 },
+  // A laptop window: the overview's language columns must fit the card.
+  { name: "narrow", width: 1000, height: 900 },
   { name: "phone", width: 390, height: 844 },
 ];
 
