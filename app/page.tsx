@@ -11,6 +11,7 @@ import { config } from "@/lib/config";
 import { badgeMarkdown, percent } from "@/lib/badge";
 import { refreshPullsIfStale } from "@/lib/pulls";
 import { ProgressBar } from "@/components/progress-bar";
+import { BadgePicker } from "@/components/badge-picker";
 
 export const dynamic = "force-dynamic";
 
@@ -256,18 +257,17 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                 <p className="muted small">
                   {t("Der Stand dieser Sprache über alle Bereiche des Repositorys, verlinkt auf die Liste zum Übersetzen:", "This language's coverage across all parts of the repository, linked to the list to translate:")}
                 </p>
-                {[...new Set(componentsOf(repo).flatMap((c) => c.targets))].map((lang) => {
-                  const first = componentsOf(repo).find((c) => c.targets.includes(lang))!;
-                  const name = repo.split("/")[1];
-                  return (
-                    <div key={lang} className="badge-snippet">
-                      <img src={`/api/badge?repo=${encodeURIComponent(name)}&lang=${lang}`} alt={`${LANG_NAMES[lang].native} – ${t("Badge", "badge")}`} height={20} />
-                      <pre>
-                        <code>{badgeMarkdown(config.publicUrl(), repo, lang, first.id)}</code>
-                      </pre>
-                    </div>
-                  );
-                })}
+                <BadgePicker
+                  badges={[...new Set(componentsOf(repo).flatMap((c) => c.targets))].map((lang) => {
+                    const first = componentsOf(repo).find((c) => c.targets.includes(lang))!;
+                    return {
+                      lang,
+                      name: LANG_NAMES[lang].native,
+                      image: `/api/badge?repo=${encodeURIComponent(repo.split("/")[1])}&lang=${lang}`,
+                      markdown: badgeMarkdown(config.publicUrl(), repo, lang, first.id),
+                    };
+                  })}
+                />
               </details>
             </section>
           );

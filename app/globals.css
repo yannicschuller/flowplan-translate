@@ -778,28 +778,80 @@ details.badges[open] {
   display: grid;
   gap: 10px;
 }
-.badge-snippet {
-  min-width: 0;
+/* README badges: a pill per language, one code field with a copy button. */
+.badge-picker {
   display: grid;
-  gap: 6px;
-  justify-items: start;
+  gap: 10px;
+  min-width: 0;
 }
-.badge-snippet pre {
-  margin: 0;
+.badge-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.badge-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.badge-lang:hover {
+  background: var(--hover);
+}
+.badge-lang input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  overflow-x: auto;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.badge-lang img {
+  display: block;
+}
+.badge-lang:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--accent-strong);
+}
+.badge-lang:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.badge-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  user-select: all;
+  border-radius: 10px;
 }
-.badge-snippet code {
+.badge-code pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 0;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.badge-code code {
   background: none;
   border: 0;
   padding: 0;
   overflow-wrap: normal;
+  user-select: all;
 }
 
 /* ---------- List ---------- */
@@ -1150,7 +1202,7 @@ details.fold[open] summary {
   padding: 9px 8px;
   border-top: 1px solid var(--border);
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .terms th {
   font-size: 12px;
@@ -1180,7 +1232,8 @@ details.fold[open] summary {
   .term-form {
     grid-template-columns: 1fr;
   }
-  .terms thead {
+  .terms thead,
+  .terms colgroup {
     display: none;
   }
   .terms tr {
@@ -1198,32 +1251,127 @@ details.fold[open] summary {
     padding-top: 6px;
   }
 }
+.terms .col-term {
+  width: 24%;
+}
+.terms .col-translation {
+  width: 28%;
+}
+.terms .col-actions {
+  width: 1%;
+}
 .term-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 4px;
   align-items: center;
   justify-content: flex-end;
-}
-.term-actions details[open] {
-  order: 2;
-  flex: 1 1 100%;
-  text-align: left;
 }
 @media (max-width: 720px) {
   .term-actions {
     justify-content: flex-start;
+    margin-left: -10px;
   }
 }
-details.edit summary {
-  cursor: pointer;
-  color: var(--blue);
-  font-size: 13px;
-  list-style: none;
-  display: inline;
+
+/* ---------- Dialog (a bottom sheet on phones) ---------- */
+dialog.sheet {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  /* It sits inside the table's actions cell. */
+  text-align: left;
+  white-space: normal;
 }
-details.edit[open] .term-form {
-  margin-top: 8px;
+dialog.sheet::backdrop {
+  background: #0d0c1166;
+}
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 14px 12px 20px;
+}
+.sheet-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+.sheet-close {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.sheet-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.sheet-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 20px 18px;
+  overflow-y: auto;
+}
+.sheet-body .group {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+.sheet-body .group legend {
+  padding: 0 6px;
+  margin-left: -6px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sheet-body label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  dialog.sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .sheet-foot {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .sheet-foot .button {
+    flex: 1;
+  }
 }
 
 /* ---------- Sign-in ---------- */

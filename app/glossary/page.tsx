@@ -4,6 +4,7 @@ import { pageT, pageUser } from "@/lib/page";
 import { glossary, languageNote } from "@/lib/glossary";
 import { isTargetLang, LANG_NAMES, TARGET_LANGS, type TargetLang } from "@/lib/types";
 import { errorMessage } from "@/lib/notices";
+import { TermDialog } from "@/components/term-dialog";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +96,12 @@ export default async function Glossary({ searchParams }: { searchParams: Promise
           </h2>
           {terms.length ? (
             <table className="terms">
+              <colgroup>
+                <col className="col-term" />
+                <col className="col-translation" />
+                <col />
+                {reviewer && <col className="col-actions" />}
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">{t("Begriff", "Term")}</th>
@@ -114,29 +121,7 @@ export default async function Glossary({ searchParams }: { searchParams: Promise
                     {reviewer && (
                       <td className="actions">
                         <div className="term-actions">
-                        <details className="edit">
-                          <summary>{t("Bearbeiten", "Edit")}</summary>
-                          <form method="post" action="/api/glossary" className="term-form">
-                            <input type="hidden" name="id" value={g.id} />
-                            <input type="hidden" name="lang" value={lang} />
-                            <input type="hidden" name="next" value={here} />
-                            <label>
-                              {t("Begriff", "Term")}
-                              <input name="term" defaultValue={g.term} required maxLength={100} />
-                            </label>
-                            <label>
-                              {t("Übersetzung", "Translation")}
-                              <input name="translation" defaultValue={g.translation} required maxLength={200} />
-                            </label>
-                            <label>
-                              {t("Notiz", "Note")}
-                              <input name="note" defaultValue={g.note} maxLength={500} />
-                            </label>
-                            <button className="button small" type="submit">
-                              {t("Speichern", "Save")}
-                            </button>
-                          </form>
-                        </details>
+                        <TermDialog id={g.id} lang={lang} langName={LANG_NAMES[lang].native} next={here} term={g.term} translation={g.translation} note={g.note} />
                         <form method="post" action="/api/glossary" className="inline">
                           <input type="hidden" name="action" value="delete" />
                           <input type="hidden" name="id" value={g.id} />
