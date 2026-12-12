@@ -10,7 +10,7 @@ import { glossary, languageNote } from "../lib/glossary";
 
 useTempData();
 
-test("components.json: every catalogue, valid, Russian, Polish and Portuguese for web app, app and desktop", () => {
+test("components.json: every catalogue, valid, Russian, Polish and Portuguese for web app, app and desktop, Traditional Chinese for the web app", () => {
   const list = components();
   assert.deepEqual(list.map((c) => c.id), [
     "flowplan-web",
@@ -25,12 +25,15 @@ test("components.json: every catalogue, valid, Russian, Polish and Portuguese fo
     "flowplan-website-demo",
   ]);
   const web = list[0];
-  assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt"]);
+  assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant"]);
   for (const c of list.slice(1)) assert.deepEqual(c.targets, c.id.startsWith("flowplan-website") ? ["fr", "zh"] : ["fr", "zh", "ru", "pl", "pt"], c.id);
   assert.equal((web.files as Record<string, string>).de, "locales/reference/de.json");
   assert.equal((web.files as Record<string, string>).ru, "locales/ru.json");
   assert.equal((web.files as Record<string, string>).pl, "locales/pl.json");
   assert.equal((web.files as Record<string, string>).pt, "locales/pt.json");
+  // Traditional Chinese (flowplan#1057): only the web app has its catalogue so far.
+  assert.equal((web.files as Record<string, string>)["zh-Hant"], "locales/zh-Hant.json");
+  assert.ok(!list.slice(1).some((c) => (c.targets as readonly string[]).includes("zh-Hant")));
   const ui = list.find((c) => c.id === "flowplan-app-ui")!;
   assert.equal((ui.files as Record<string, string>).pt, "locales/ui/pt.json");
   assert.equal((list.find((c) => c.id === "flowplan-desktop")!.files as Record<string, string>).ru, "locales/ru.json");
@@ -121,4 +124,39 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal((again.prepare("SELECT translation FROM glossary WHERE lang='pt' AND term='Dashboard'").get() as { translation: string }).translation, "Painel de controlo");
   assert.equal((again.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
   again.close();
+  // Traditional Chinese (migration 7): every core term the Simplified seed
+  // covers, in Traditional characters and Taiwan usage, and its note.
+  const zhHant = glossary("zh-Hant");
+  assert.deepEqual(zhHant.map((g) => g.term).sort(), glossary("zh").map((g) => g.term).sort());
+  const hant = (t: string) => zhHant.find((g) => g.term === t)!.translation;
+  assert.equal(hant("Workspace"), "工作區");
+  assert.equal(hant("Database"), "資料庫");
+  assert.equal(hant("Journal"), "日記");
+  assert.equal(hant("Page"), "頁面");
+  assert.equal(hant("Space"), "空間");
+  assert.equal(hant("Record"), "記錄");
+  assert.equal(hant("View"), "檢視");
+  assert.equal(hant("Calendar"), "行事曆");
+  assert.match(zhHant.find((g) => g.term === "Record")!.note, /^Deutsch: Eintrag$/);
+  // Never a Simplified-only character (the Simplified forms of the seed's own characters).
+  for (const g of zhHant) assert.doesNotMatch(g.translation, /[区据库页块记录务签标员间历视级设览]/u, g.term);
+  assert.match(languageNote("zh-Hant"), /Traditional Chinese \(zh-Hant\).*Taiwan.*«你».*not «您».*「」/);
+  // The Simplified seed and note stay as they were.
+  assert.equal(glossary("zh").find((g) => g.term === "Workspace")!.translation, "工作区");
+  assert.match(languageNote("zh"), /^Simplified Chinese/);
+  // Migration 7 again over an edited and a deleted Traditional term keeps the edit, refills the gap, keeps the note.
+  const hantDb = new DatabaseSync(":memory:");
+  migrate(hantDb);
+  hantDb.prepare("UPDATE glossary SET translation=? WHERE lang='zh-Hant' AND term='Dashboard'").run("資訊看板");
+  hantDb.prepare("DELETE FROM glossary WHERE lang='zh-Hant' AND term='Tag'").run();
+  hantDb.prepare("UPDATE language_notes SET note=? WHERE lang='zh-Hant'").run("Reviewer note");
+  hantDb.prepare("UPDATE schema_version SET version=6").run();
+  migrate(hantDb);
+  const hantTerm = (t: string) => (hantDb.prepare("SELECT translation FROM glossary WHERE lang='zh-Hant' AND term=?").get(t) as { translation: string }).translation;
+  assert.equal(hantTerm("Dashboard"), "資訊看板");
+  assert.equal(hantTerm("Tag"), "標籤");
+  assert.equal((hantDb.prepare("SELECT note FROM language_notes WHERE lang='zh-Hant'").get() as { note: string }).note, "Reviewer note");
+  assert.equal((hantDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
+  assert.equal(SCHEMA_VERSION, 7);
+  hantDb.close();
 });

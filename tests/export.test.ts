@@ -210,6 +210,32 @@ test("Portuguese: an accepted pt text is written to locales/pt.json, only there"
   assert.match(repo.pulls.get(pr.number)!.body, /\| pt \| 2 \|/);
 });
 
+test("Traditional Chinese: an accepted zh-Hant text is written to locales/zh-Hant.json, only there", async () => {
+  const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
+  const repo = gh.repos.get(REPO)!;
+  for (const pull of repo.pulls.values())
+    if (pull.state === "open") {
+      gh.commitFiles(REPO, "main", Object.fromEntries(repo.commits.get(repo.branches.get(pull.head)!)!.files), "merge");
+      Object.assign(pull, { state: "closed", merged: true });
+    }
+  await syncRepo(REPO);
+  await assert.rejects(createPullRequest(reviewer, REPO), (e: HttpError) => e.code === "nothing_to_export");
+  const before = gh.fileAt(REPO, "main", "locales/zh-Hant.json")!;
+  const simplified = gh.fileAt(REPO, "main", "locales/zh.json")!;
+  saveTranslation(reviewer, id("Database"), "zh-Hant", "資料庫");
+  saveTranslation(reviewer, id(" · {0} records"), "zh-Hant", " · {0} 筆記錄");
+  const pr = await createPullRequest(reviewer, REPO);
+  assert.deepEqual(pr.files, ["locales/zh-Hant.json"]);
+  assert.deepEqual(pr.languages, { "zh-Hant": 2 });
+  const head = repo.pulls.get(pr.number)!.head;
+  const written = gh.fileAt(REPO, head, "locales/zh-Hant.json")!;
+  assert.equal(JSON.parse(written).Database, "資料庫");
+  assert.equal(Object.keys(JSON.parse(written)).join(), Object.keys(JSON.parse(before)).join(), "same keys, same order");
+  assert.equal(written.split("\n").filter((line, i) => line !== before.split("\n")[i]).length, 2, "only the two changed lines");
+  assert.equal(gh.fileAt(REPO, head, "locales/zh.json"), simplified, "Simplified Chinese untouched");
+  assert.match(repo.pulls.get(pr.number)!.body, /\| zh-Hant \| 2 \|/);
+});
+
 test("a repository without the App's installation: a readable sync error, other repositories still sync", async () => {
   const desktop = await syncRepo("yannicschuller/flowplan-desktop");
   assert.deepEqual(desktop.errors.map((e) => [e.code, e.message]), [["app_not_installed", "The GitHub App is not installed on yannicschuller/flowplan-desktop."]]);

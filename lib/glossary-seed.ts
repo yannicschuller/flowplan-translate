@@ -2,8 +2,9 @@
 // existing catalogues (flowplan/locales/fr.json, zh.json) render them, with
 // the German term as a note. Reviewers maintain the glossary afterwards.
 // Russian came later (migration 4, RU_TERMS below), Polish after it
-// (migration 5, PL_TERMS below), European Portuguese last (migration 6,
-// PT_TERMS below).
+// (migration 5, PL_TERMS below), European Portuguese (migration 6,
+// PT_TERMS below), Traditional Chinese last (migration 7, ZH_HANT_TERMS
+// below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
   ["Database", "Datenbank", "Base de données", "数据库"],
@@ -139,6 +140,44 @@ export const LANGUAGE_NOTES_SEED_PT = [
     lang: "pt",
     note:
       "European Portuguese (pt-PT, spelling after the 1990 agreement: ação, ativo, registo, aspeto), not Brazilian: definições (not configurações), ecrã (not tela), ficheiro (not arquivo), ligação (not link/conexão), utilizador (not usuário), guardar (not salvar). Polite address without “você”: the verb in the third person and “o seu/a sua” (Guarde as suas alterações), never “tu”. Platform terms as Apple and Google write them for Portugal (ecrã principal, Definições rápidas, Atividades em direto). Quotes “…” as in the catalogue. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. “Registos: {0}”).",
+  },
+];
+
+// Traditional Chinese (migration 7, flowplan#1057): the same core terms in
+// Traditional characters with Taiwan terminology, as Apple, Google and
+// Microsoft write them for Taiwan – not the Simplified terms converted
+// character by character (資料庫, not 數據庫; 範本, not 模板; 檢視, not 視圖;
+// 收件匣, 行事曆, 市集).
+const ZH_HANT_TERMS: Record<string, string> = {
+  Workspace: "工作區",
+  Database: "資料庫",
+  Whiteboard: "白板",
+  Journal: "日記",
+  Page: "頁面",
+  Block: "區塊",
+  Template: "範本",
+  Record: "記錄",
+  Space: "空間",
+  Workflow: "工作流程",
+  Task: "任務",
+  Inbox: "收件匣",
+  Dashboard: "儀表板",
+  View: "檢視",
+  Property: "屬性",
+  Look: "外觀",
+  Marketplace: "市集",
+  Member: "成員",
+  Calendar: "行事曆",
+  Tag: "標籤",
+};
+
+export const GLOSSARY_SEED_ZH_HANT = TERMS.map(([term, de]) => ({ lang: "zh-Hant", term, translation: ZH_HANT_TERMS[term], note: `Deutsch: ${de}` }));
+
+export const LANGUAGE_NOTES_SEED_ZH_HANT = [
+  {
+    lang: "zh-Hant",
+    note:
+      "Traditional Chinese (zh-Hant) with Taiwan terminology (zh-TW), as Apple, Google and Microsoft write it for Taiwan: 設定, 檔案, 資料夾, 資料庫, 程式, 帳號, 行事曆, 範本, 檢視 – never Simplified characters, and not the Simplified terms converted character by character (not 設置, 文件, 數據庫, 視圖). Informal address «你», as the Simplified catalogue uses it, not «您». Full-width punctuation (，。：；？！); quotes 「」 (nested 『』). No spaces between Chinese characters; a space between Chinese and Latin words, numbers or placeholders. There are no plural rules in the code.",
   },
 ];
 

@@ -9,10 +9,12 @@ import {
   GLOSSARY_SEED_PL,
   GLOSSARY_SEED_PT,
   GLOSSARY_SEED_RU,
+  GLOSSARY_SEED_ZH_HANT,
   LANGUAGE_NOTES_SEED,
   LANGUAGE_NOTES_SEED_PL,
   LANGUAGE_NOTES_SEED_PT,
   LANGUAGE_NOTES_SEED_RU,
+  LANGUAGE_NOTES_SEED_ZH_HANT,
 } from "./glossary-seed";
 import { upsertComponents } from "./components";
 
@@ -145,6 +147,8 @@ const MIGRATIONS: string[] = [
   seedSql(GLOSSARY_SEED_PL, LANGUAGE_NOTES_SEED_PL),
   // 6: European Portuguese (pt) – its core glossary terms and its language note
   seedSql(GLOSSARY_SEED_PT, LANGUAGE_NOTES_SEED_PT),
+  // 7: Traditional Chinese (zh-Hant, flowplan#1057) – its core glossary terms and its language note
+  seedSql(GLOSSARY_SEED_ZH_HANT, LANGUAGE_NOTES_SEED_ZH_HANT),
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

@@ -185,6 +185,33 @@ export default async function Guide() {
           </ul>
         </section>
 
+        <section className="card stack" aria-labelledby="g-zh-hant">
+          <h2 id="g-zh-hant">
+            <span lang="zh-Hant">繁體中文</span> <span className="muted">· {t("Chinesisch (traditionell)", "Chinese (Traditional)")}</span>
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Langzeichen mit den Begriffen aus Taiwan, wie Apple, Google und Microsoft sie für Taiwan verwenden (設定, 檔案, 資料夾, 資料庫, 行事曆) – nie Kurzzeichen und keine Zeichen für Zeichen umgewandelten Begriffe aus dem vereinfachten Chinesisch (nicht 設置, 文件, 數據庫).",
+                "Traditional characters with the terms used in Taiwan, as Apple, Google and Microsoft write them for Taiwan (設定, 檔案, 資料夾, 資料庫, 行事曆) – never Simplified characters, and not the Simplified terms converted character by character (not 設置, 文件, 數據庫).",
+              )}
+            </li>
+            <li>
+              {t(
+                "Anrede mit „你“ wie im vereinfachten Chinesisch, nicht „您“. Vollbreite Satzzeichen wie dort (，。：；！？（）), Anführungszeichen 「」 (darin 『』), und dieselben Leerzeichen zwischen Chinesisch und lateinischen Wörtern, Zahlen oder Platzhaltern:",
+                "Address with “你” as in Simplified Chinese, not “您”. Full-width punctuation as there (，。：；！？（）), quotes 「」 (nested 『』), and the same spaces between Chinese and Latin words, numbers or placeholders:",
+              )}
+              <dl className="guide-example">
+                <Example label="✓" text=" · 從 Git 接管了 {0} 個" lang="zh-Hant" />
+              </dl>
+            </li>
+            <li>
+              {t("Verwende Flowplans ", "Use Flowplan's ")}
+              <Link href="/glossary?lang=zh-Hant">{t("Glossar", "glossary")}</Link>.
+            </li>
+          </ul>
+        </section>
+
         <section className="card stack" aria-labelledby="g-ru">
           <h2 id="g-ru">
             <span lang="ru">Русский</span> <span className="muted">· {t("Russisch", "Russian")}</span>

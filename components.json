@@ -12,7 +12,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "zh-Hant"
       ],
       "files": {
         "en": "locales/en.json",
@@ -21,7 +22,8 @@
         "zh": "locales/zh.json",
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
-        "pt": "locales/pt.json"
+        "pt": "locales/pt.json",
+        "zh-Hant": "locales/zh-Hant.json"
       },
       "placeholders": [
         "index"

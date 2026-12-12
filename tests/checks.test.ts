@@ -158,6 +158,22 @@ test("checks: Portuguese – placeholders, glossary terms in the plural", () => 
   assert.deepEqual(codes(pt("Open a record", "Abrir uma entrada"), "hints"), ["glossary_unused"]);
 });
 
+test("checks: Traditional Chinese like Simplified – no case, full-width punctuation, glossary terms inside a sentence", () => {
+  const glossary = [
+    { id: 1, lang: "zh-Hant", term: "Database", translation: "資料庫", note: "" },
+    { id: 2, lang: "zh-Hant", term: "Record", translation: "記錄", note: "" },
+  ];
+  const hant = (source: string, text: string) => check({ source, text, glossary });
+  assert.deepEqual(hant("Saved.", "已儲存。").hints, [], "full-width full stop counts as the same");
+  assert.deepEqual(hant("Open:", "開啟：").hints, []);
+  assert.deepEqual(hant("Delete?", "刪除？").hints, []);
+  assert.deepEqual(hant("Database", "資料庫").hints, [], "no case to compare");
+  assert.deepEqual(hant("Open the database", "開啟資料庫").hints, [], "a term inside a sentence counts");
+  assert.deepEqual(hant(" · {0} records", " · {0} 筆記錄").hints, []);
+  assert.deepEqual(codes(hant("Open the database", "開啟数据库"), "hints"), ["glossary_unused"], "the Simplified term is not the glossary's");
+  assert.deepEqual(codes(hant("Saved.", "已儲存"), "hints"), ["punctuation_differs"]);
+});
+
 test("placeholders: index style {0} only – a literal {Content} is text", () => {
   assert.deepEqual(placeholders("{0} in {Content}", ["index"]), ["{0}"]);
   assert.deepEqual(comparePlaceholders("{Content}", "{Contenu}", ["index"]), { missing: [], extra: [] });
