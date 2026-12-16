@@ -1,0 +1,10 @@
+{
+  "server.empty": "Introduce la dirección de tu instancia de Flowplan.",
+  "server.httpsOnly": "Solo se permiten direcciones HTTPS (HTTP solo para localhost).",
+  "server.unreachable": "No se puede acceder a la dirección ({0}). Comprueba cómo está escrita y tu conexión.",
+  "server.redirects": "La dirección redirige a {0}. Introduce esa dirección en su lugar.",
+  "server.proxyAuth": "El servidor te pide que inicies sesión primero (HTTP {0}), por ejemplo en un proxy o una VPN delante de él. Inicia sesión allí o contacta con tu administrador.",
+  "server.status": "El servidor responde con un error (HTTP {0}). Flowplan no está disponible allí en este momento.",
+  "server.notFound": "No se encontró ninguna instancia de Flowplan en {0} ({1})",
+  "server.untrusted": "El certificado del servidor no es de confianza ({0}). Instala la autoridad de certificación de tu servidor en el almacén de certificados del sistema o confía en el certificado al añadir el servidor."
+}

@@ -210,6 +210,32 @@ test("Portuguese: an accepted pt text is written to locales/pt.json, only there"
   assert.match(repo.pulls.get(pr.number)!.body, /\| pt \| 2 \|/);
 });
 
+test("Spanish: an accepted es text is written to locales/es.json, only there", async () => {
+  const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
+  const repo = gh.repos.get(REPO)!;
+  for (const pull of repo.pulls.values())
+    if (pull.state === "open") {
+      gh.commitFiles(REPO, "main", Object.fromEntries(repo.commits.get(repo.branches.get(pull.head)!)!.files), "merge");
+      Object.assign(pull, { state: "closed", merged: true });
+    }
+  await syncRepo(REPO);
+  await assert.rejects(createPullRequest(reviewer, REPO), (e: HttpError) => e.code === "nothing_to_export");
+  const before = gh.fileAt(REPO, "main", "locales/es.json")!;
+  const portuguese = gh.fileAt(REPO, "main", "locales/pt.json")!;
+  saveTranslation(reviewer, id("Database"), "es", "Base de datos");
+  saveTranslation(reviewer, id(" · {0} records"), "es", " · registros: {0}");
+  const pr = await createPullRequest(reviewer, REPO);
+  assert.deepEqual(pr.files, ["locales/es.json"]);
+  assert.deepEqual(pr.languages, { es: 2 });
+  const head = repo.pulls.get(pr.number)!.head;
+  const written = gh.fileAt(REPO, head, "locales/es.json")!;
+  assert.equal(JSON.parse(written).Database, "Base de datos");
+  assert.equal(Object.keys(JSON.parse(written)).join(), Object.keys(JSON.parse(before)).join(), "same keys, same order");
+  assert.equal(written.split("\n").filter((line, i) => line !== before.split("\n")[i]).length, 2, "only the two changed lines");
+  assert.equal(gh.fileAt(REPO, head, "locales/pt.json"), portuguese, "Portuguese untouched");
+  assert.match(repo.pulls.get(pr.number)!.body, /\| es \| 2 \|/);
+});
+
 test("Traditional Chinese: an accepted zh-Hant text is written to locales/zh-Hant.json, only there", async () => {
   const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
   const repo = gh.repos.get(REPO)!;

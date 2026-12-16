@@ -13,7 +13,8 @@
         "ru",
         "pl",
         "pt",
-        "zh-Hant"
+        "zh-Hant",
+        "es"
       ],
       "files": {
         "en": "locales/en.json",
@@ -23,7 +24,8 @@
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
         "pt": "locales/pt.json",
-        "zh-Hant": "locales/zh-Hant.json"
+        "zh-Hant": "locales/zh-Hant.json",
+        "es": "locales/es.json"
       },
       "placeholders": [
         "index"
@@ -41,7 +43,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "locales/en.json",
@@ -50,7 +53,8 @@
         "zh": "locales/zh.json",
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
-        "pt": "locales/pt.json"
+        "pt": "locales/pt.json",
+        "es": "locales/es.json"
       },
       "placeholders": [
         "printf",
@@ -69,7 +73,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "locales/ui/en.json",
@@ -78,7 +83,8 @@
         "zh": "locales/ui/zh.json",
         "ru": "locales/ui/ru.json",
         "pl": "locales/ui/pl.json",
-        "pt": "locales/ui/pt.json"
+        "pt": "locales/ui/pt.json",
+        "es": "locales/ui/es.json"
       },
       "context": "locales/ui/context.json",
       "placeholders": [
@@ -99,7 +105,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "plugins/capture/locales/en.json",
@@ -108,7 +115,8 @@
         "zh": "plugins/capture/locales/zh.json",
         "ru": "plugins/capture/locales/ru.json",
         "pl": "plugins/capture/locales/pl.json",
-        "pt": "plugins/capture/locales/pt.json"
+        "pt": "plugins/capture/locales/pt.json",
+        "es": "plugins/capture/locales/es.json"
       },
       "context": "plugins/capture/locales/context.json",
       "placeholders": [
@@ -129,7 +137,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "plugins/intents/locales/en.json",
@@ -138,7 +147,8 @@
         "zh": "plugins/intents/locales/zh.json",
         "ru": "plugins/intents/locales/ru.json",
         "pl": "plugins/intents/locales/pl.json",
-        "pt": "plugins/intents/locales/pt.json"
+        "pt": "plugins/intents/locales/pt.json",
+        "es": "plugins/intents/locales/es.json"
       },
       "context": "plugins/intents/locales/context.json",
       "placeholders": [
@@ -159,7 +169,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "plugins/widget-suite/locales/en.json",
@@ -168,7 +179,8 @@
         "zh": "plugins/widget-suite/locales/zh.json",
         "ru": "plugins/widget-suite/locales/ru.json",
         "pl": "plugins/widget-suite/locales/pl.json",
-        "pt": "plugins/widget-suite/locales/pt.json"
+        "pt": "plugins/widget-suite/locales/pt.json",
+        "es": "plugins/widget-suite/locales/es.json"
       },
       "context": "plugins/widget-suite/locales/context.json",
       "placeholders": [
@@ -189,7 +201,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": [
         {
@@ -202,7 +215,8 @@
             "zh": "zh-Hans",
             "ru": "ru",
             "pl": "pl",
-            "pt": "pt-PT"
+            "pt": "pt-PT",
+            "es": "es-ES"
           },
           "fields": [
             "name",
@@ -222,7 +236,8 @@
             "zh": "zh-CN",
             "ru": "ru-RU",
             "pl": "pl-PL",
-            "pt": "pt-PT"
+            "pt": "pt-PT",
+            "es": "es-ES"
           },
           "fields": [
             "title",
@@ -274,7 +289,8 @@
         "zh",
         "ru",
         "pl",
-        "pt"
+        "pt",
+        "es"
       ],
       "files": {
         "en": "locales/en.json",
@@ -283,7 +299,8 @@
         "zh": "locales/zh.json",
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
-        "pt": "locales/pt.json"
+        "pt": "locales/pt.json",
+        "es": "locales/es.json"
       },
       "context": "locales/context.json",
       "placeholders": [
