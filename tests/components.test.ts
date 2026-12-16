@@ -193,6 +193,8 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal(esDbTerm("Tag"), "Etiqueta");
   assert.equal((esDb.prepare("SELECT note FROM language_notes WHERE lang='es'").get() as { note: string }).note, "Reviewer note");
   assert.equal((esDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 8);
+  // Migration 9: what each component's last import was made from (lib/sync.ts).
+  assert.ok(esDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='component_imports'").get());
+  assert.equal(SCHEMA_VERSION, 9);
   esDb.close();
 });

@@ -77,10 +77,12 @@ Every translation stores the hash of the source text it was based on (`based_on_
 
 ### Sync
 
-- **Webhook**: GitHub sends `push` (and `pull_request`, see below) events to `<TRANSLATE_URL>/api/github/webhook`. The `X-Hub-Signature-256` HMAC is checked with `TRANSLATE_WEBHOOK_SECRET` (constant-time); other events, other repositories and other branches are ignored. The answer comes at once (202) and the sync runs in the background, one at a time per repository.
-- **"Sync now"** on the overview, for reviewers.
+- **Webhook**: GitHub sends `push` (and `pull_request`, see below) events to `<TRANSLATE_URL>/api/github/webhook`. The `X-Hub-Signature-256` HMAC is checked with `TRANSLATE_WEBHOOK_SECRET` (constant-time); other events, other repositories and other branches are ignored, and so is a push whose commits (as the payload lists them: added, modified, removed) touch none of the repository's component files – unless the list may be incomplete (forced push, new branch, no or a cut-off commit list), then it syncs. The answer comes at once (202) and the sync runs in the background, one at a time per repository (pushes during a sync: one more run afterwards); a failure is logged, never left unhandled.
+- **"Sync now"** on the overview, for reviewers: imports every component again, changed or not.
 
 A sync reads the catalogues of the repository's main branch through the contents API (with the App's installation token) and stores the commit per repository. New source texts appear, removed ones are hidden (never deleted, their translations stay), changed ones make their translations outdated. Target-language values are re-imported: a value someone edited in the repository directly wins and becomes the accepted one – unless the tool holds a newer accepted value that is not in the repository yet; then the tool's value is kept and a note says so. A file that does not exist (yet) is reported per component on the overview (to reviewers) instead of failing the sync.
+
+A sync first lists the directories of each component's files (one contents call per directory) and compares their git blob SHAs and the component's configuration with those of its last import (`component_imports`): a component whose files did not change is neither downloaded nor imported again, and its last errors and notes are reported as before. A changed component is downloaded (a download cut off midway, a network error or a 5xx is tried twice more) and imported in steps of 500 texts, each its own short transaction with a pause for the event loop in between, so the server keeps answering (and `/api/health` stays fast) while a big catalogue is imported.
 
 ### Pull requests
 

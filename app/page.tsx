@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { pageT, pageUser } from "@/lib/page";
 import { componentsOf, repos } from "@/lib/components";
-import { counts, originalCounts } from "@/lib/store";
+import { counts as countsOf, originalCounts, type Counts } from "@/lib/store";
 import { syncState } from "@/lib/sync";
 import { pendingCount, trackedPull } from "@/lib/export";
 import { formatDateTime, formatNumber } from "@/lib/i18n";
@@ -22,6 +22,13 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const reviewer = user?.role === "reviewer";
   const param = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const n = (v: number) => formatNumber(locale, v);
+  // Each component and language counted once per page (the summary and the table both show them).
+  const counted = new Map<string, Counts>();
+  const counts = (id: string, lang: string) => {
+    let k = counted.get(`${id} ${lang}`);
+    if (!k) counted.set(`${id} ${lang}`, (k = countsOf(id, lang)));
+    return k;
+  };
   const here = "/";
   const langName = (lang: keyof typeof LANG_NAMES) => (locale === "de" ? LANG_NAMES[lang].de : LANG_NAMES[lang].en);
   return (
