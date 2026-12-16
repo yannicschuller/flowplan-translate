@@ -60,6 +60,33 @@ async function call<T>(token: string, method: string, path: string, body?: unkno
   return (response.status === 204 ? {} : await response.json()) as T;
 }
 
+// Reads a response body; a body cut off midway becomes a GitHubError with status 0.
+async function readBody(response: Response, path: string): Promise<ArrayBuffer> {
+  try {
+    return await response.arrayBuffer();
+  } catch (error) {
+    const e = error as Error & { cause?: { code?: string; message?: string } };
+    const reason = e?.name === "TimeoutError" ? "timed out" : [e?.message, e?.cause?.code || e?.cause?.message].filter(Boolean).join(": ") || "download failed";
+    throw new GitHubError(0, path, `GitHub GET ${path}: ${reason}`);
+  }
+}
+
+// Pauses before the second and third attempt of a download (tests shorten them).
+export const FETCH_RETRY_DELAYS = [1_000, 4_000];
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// Tries again on a network error, a cut-off body (status 0), 429 or a 5xx.
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      const retryable = error instanceof GitHubError && (error.status === 0 || error.status === 429 || error.status >= 500);
+      if (!retryable || attempt >= FETCH_RETRY_DELAYS.length) throw error;
+      await sleep(FETCH_RETRY_DELAYS[attempt]);
+    }
+  }
+}
+
 const tokens = globalThis as unknown as { translateTokens?: Map<string, { token: string; expires: number }> };
 
 // An installation access token for the repository (cached until five
@@ -96,13 +123,43 @@ export async function repoClient(repo: string) {
       const ref = await api<{ object: { sha: string } }>("GET", `/git/ref/heads/${encodePath(branch)}`);
       return ref.object.sha;
     },
-    // A file's bytes as UTF-8 text at a commit, or null when it does not exist.
+    // A file's bytes as UTF-8 text at a commit, or null when it does not
+    // exist. A download cut off midway (undici's "terminated", e.g. a body
+    // shorter than its Content-Length), a network error or a 5xx is tried
+    // again (FETCH_RETRY_DELAYS), then reported as a GitHubError.
     async file(path: string, ref: string): Promise<string | null> {
       const url = `${config.githubApi()}/repos/${repo}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`;
-      const response = await githubFetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json" } });
-      if (response.status === 404) return null;
-      if (!response.ok) throw await failure(response, "GET", `/repos/${repo}/contents/${path}`);
-      return Buffer.from(await response.arrayBuffer()).toString("utf8");
+      const shown = `/repos/${repo}/contents/${path}`;
+      return withRetry(async () => {
+        const response = await githubFetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json" } });
+        if (response.status === 404) return null;
+        if (!response.ok) throw await failure(response, "GET", shown);
+        return Buffer.from(await readBody(response, shown)).toString("utf8");
+      });
+    },
+    // The git blob SHA of every file in a directory at a commit (name →
+    // sha), or null when the directory does not exist. Lets a sync skip
+    // catalogues that did not change without downloading them.
+    async dir(path: string, ref: string): Promise<Map<string, string> | null> {
+      const url = `${config.githubApi()}/repos/${repo}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`;
+      const shown = `/repos/${repo}/contents/${path}`;
+      return withRetry(async () => {
+        const response = await githubFetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (response.status === 404) return null;
+        if (!response.ok) throw await failure(response, "GET", shown);
+        let list: unknown;
+        try {
+          list = JSON.parse(Buffer.from(await readBody(response, shown)).toString("utf8"));
+        } catch (error) {
+          if (error instanceof GitHubError) throw error;
+          throw new GitHubError(0, shown, `GitHub GET ${shown}: not a directory listing`);
+        }
+        if (!Array.isArray(list)) return null; // a file, not a directory
+        const shas = new Map<string, string>();
+        for (const e of list as { name?: unknown; type?: unknown; sha?: unknown }[])
+          if (e && e.type === "file" && typeof e.name === "string" && typeof e.sha === "string") shas.set(e.name, e.sha);
+        return shas;
+      });
     },
     async commitTree(sha: string) {
       return (await api<{ tree: { sha: string } }>("GET", `/git/commits/${sha}`)).tree.sha;

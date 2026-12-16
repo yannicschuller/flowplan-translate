@@ -18,6 +18,11 @@ export type MockRepo = {
 };
 
 const hash = (s: string) => createHash("sha1").update(s).digest("hex");
+// Git's blob SHA of a file's content.
+export const blobSha = (content: string) => {
+  const bytes = Buffer.from(content, "utf8");
+  return createHash("sha1").update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes])).digest("hex");
+};
 
 export async function startGitHubMock() {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -25,6 +30,8 @@ export async function startGitHubMock() {
   const repos = new Map<string, MockRepo>();
   const calls: { method: string; path: string; body?: unknown }[] = [];
   let pullNumber = 1;
+  // truncate: path → how many of the next downloads stop halfway.
+  const faults = { truncate: new Map<string, number>() };
   const oauth = { code: "good-code", user: { id: 4242, login: "octo-translator", name: "Octo" } };
 
   function repo(name: string) {
@@ -109,7 +116,27 @@ export async function startGitHubMock() {
       const ref = url.searchParams.get("ref") || "main";
       const commit = r.commits.get(ref) || r.commits.get(r.branches.get(ref) || "");
       const content = commit?.files.get(n[1]);
-      if (content === undefined) return send(404, { message: "Not Found" });
+      if (content === undefined) {
+        // A directory: its entries with their git blob SHAs (as GitHub lists them).
+        const prefix = `${n[1]}/`;
+        const entries = new Map<string, { name: string; path: string; type: string; sha: string }>();
+        for (const [path, text] of commit?.files ?? []) {
+          if (!path.startsWith(prefix)) continue;
+          const name = path.slice(prefix.length).split("/")[0];
+          const isFile = !path.slice(prefix.length).includes("/");
+          entries.set(name, { name, path: prefix + name, type: isFile ? "file" : "dir", sha: isFile ? blobSha(text) : hash(prefix + name) });
+        }
+        return entries.size ? send(200, [...entries.values()]) : send(404, { message: "Not Found" });
+      }
+      const cut = faults.truncate.get(n[1]) ?? 0;
+      if (cut > 0) {
+        // The body stops halfway: undici reports "terminated".
+        faults.truncate.set(n[1], cut - 1);
+        const bytes = Buffer.from(content, "utf8");
+        res.writeHead(200, { "content-type": "application/vnd.github.raw+json", "content-length": String(bytes.length) });
+        res.write(bytes.subarray(0, Math.floor(bytes.length / 2)));
+        return setTimeout(() => res.socket?.destroy(), 5);
+      }
       res.writeHead(200, { "content-type": "application/vnd.github.raw+json" });
       return res.end(content);
     }
@@ -164,7 +191,7 @@ export async function startGitHubMock() {
   process.env.TRANSLATE_GITHUB_CLIENT_ID = "Iv1.test";
   process.env.TRANSLATE_GITHUB_CLIENT_SECRET = "test-client-secret";
 
-  return { base, repos, repo, commitFiles, calls, oauth, fileAt: (name: string, ref: string, path: string) => {
+  return { base, repos, repo, commitFiles, calls, oauth, faults, fileAt: (name: string, ref: string, path: string) => {
     const r = repos.get(name)!;
     return r.commits.get(r.branches.get(ref) || ref)?.files.get(path);
   } };
