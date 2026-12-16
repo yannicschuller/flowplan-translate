@@ -352,6 +352,44 @@ export default async function Guide() {
           </ul>
         </section>
 
+        <section className="card stack" aria-labelledby="g-hi">
+          <h2 id="g-hi">
+            <span lang="hi">हिन्दी</span> <span className="muted">· {t("Hindi", "Hindi")}</span>
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Standard-Hindi in Devanagari, wie es die Hindi-Oberflächen von Google und Microsoft schreiben: eingeführte englische Lehnwörter in Devanagari („डेटाबेस“, „टेम्पलेट“, „सेटिंग्स“) statt neu gebildeter Sanskrit-Wörter, und kein Hindi in lateinischer Schrift.",
+                "Standard Hindi in Devanagari, as Google's and Microsoft's Hindi interfaces write it: established English loanwords in Devanagari (“डेटाबेस”, “टेम्पलेट”, “सेटिंग्स”) rather than coined Sanskrit words, and no Hindi in Latin script.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Höfliche Anrede mit „आप“ („अपने बदलाव सेव करें“, „कोई व्यू चुनें“), nie „तुम“ oder „तू“.",
+                "Polite address with “आप” (“अपने बदलाव सेव करें”, “कोई व्यू चुनें”), never “तुम” or “तू”.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Der Danda । beendet einen Satz statt des Punkts – nie in Zahlen, Versionen, Adressen oder Code („1.5“, „v2.0“, „flowplan.org“ bleiben). ? und ! wie in der Quelle, westliche Ziffern (0–9). Der Code hat keine Pluralregeln: Bei Zahlen wähle eine Form, die auch zu 1 passt.",
+                "The danda । ends a sentence instead of the full stop – never inside numbers, versions, addresses or code (“1.5”, “v2.0”, “flowplan.org” stay). ? and ! as in the source, Western digits (0–9). The code has no plural rules: with numbers, pick a form that also fits 1.",
+              )}
+              <dl className="guide-example">
+                <Example label={t("Englisch", "English")} text=" · {0} records" lang="en" />
+                <Example label="✓" text=" · रिकॉर्ड: {0}" lang="hi" />
+                <Example label="✗" text=" · {0} रिकॉर्ड्स" lang="hi" bad />
+              </dl>
+            </li>
+            <li>
+              {t(
+                "Verwende die offiziellen Hindi-Begriffe der Plattformen und Flowplans ",
+                "Use the platforms' official Hindi terms and Flowplan's ",
+              )}
+              <Link href="/glossary?lang=hi">{t("Glossar", "glossary")}</Link>.
+            </li>
+          </ul>
+        </section>
+
         <section className="card stack" aria-labelledby="g-unsure">
           <h2 id="g-unsure">{t("Wenn du unsicher bist", "When you're unsure")}</h2>
           <ul>

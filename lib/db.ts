@@ -7,12 +7,14 @@ import { config } from "./config";
 import {
   GLOSSARY_SEED,
   GLOSSARY_SEED_ES,
+  GLOSSARY_SEED_HI,
   GLOSSARY_SEED_PL,
   GLOSSARY_SEED_PT,
   GLOSSARY_SEED_RU,
   GLOSSARY_SEED_ZH_HANT,
   LANGUAGE_NOTES_SEED,
   LANGUAGE_NOTES_SEED_ES,
+  LANGUAGE_NOTES_SEED_HI,
   LANGUAGE_NOTES_SEED_PL,
   LANGUAGE_NOTES_SEED_PT,
   LANGUAGE_NOTES_SEED_RU,
@@ -153,6 +155,8 @@ const MIGRATIONS: string[] = [
   seedSql(GLOSSARY_SEED_ZH_HANT, LANGUAGE_NOTES_SEED_ZH_HANT),
   // 8: Spanish (es, flowplan#1244) – its core glossary terms and its language note
   seedSql(GLOSSARY_SEED_ES, LANGUAGE_NOTES_SEED_ES),
+  // 9: Hindi (hi) – its core glossary terms and its language note
+  seedSql(GLOSSARY_SEED_HI, LANGUAGE_NOTES_SEED_HI),
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

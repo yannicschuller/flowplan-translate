@@ -49,6 +49,9 @@ test("a missing reference or target file is reported cleanly, a missing source f
   // And for locales/es.json (flowplan#1244) until flowplan's main has it.
   const noEs = importFixture(WEB, "flowplan", { "locales/es.json": null });
   assert.deepEqual(noEs.errors.map((e) => e.message), ["file not found: locales/es.json"]);
+  // And for locales/hi.json until flowplan's main has it.
+  const noHi = importFixture(WEB, "flowplan", { "locales/hi.json": null });
+  assert.deepEqual(noHi.errors.map((e) => e.message), ["file not found: locales/hi.json"]);
   assert.equal(counts(WEB, "ru").done, Object.values(JSON.parse(read("locales/ru.json"))).filter(Boolean).length);
   assert.equal(counts(WEB, "fr").done, Object.values(JSON.parse(read("locales/fr.json"))).filter(Boolean).length);
   const before = one<{ n: number }>("SELECT COUNT(*) AS n FROM strings WHERE component_id=? AND removed=0", WEB)!.n;
@@ -140,6 +143,9 @@ test("txt-files and context files: keys per field, comments as context", () => {
     "google-play/full_description",
   ]);
   assert.equal(keys[0].file, "store/app-store/en-US/name.txt");
+  // Hindi from different folder names per store: hi in the App Store, hi-IN on Google Play.
+  assert.equal(entryDetail(stringId("app-store/subtitle", "flowplan-app-store"), "hi")!.current!.text, "डॉक्स, डेटाबेस, व्हाइटबोर्ड");
+  assert.equal(entryDetail(stringId("google-play/title", "flowplan-app-store"), "hi")!.current!.text, "Flowplan – नोट्स और प्रोजेक्ट");
   const intents = importFixture("flowplan-app-intents", "flowplan-app");
   assert.deepEqual(intents.errors, []);
   const ctx = JSON.parse(readFileSync(join(FIXTURES, "flowplan-app/plugins/intents/locales/context.json"), "utf8"));

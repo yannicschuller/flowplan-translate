@@ -176,6 +176,29 @@ test("checks: Spanish – placeholders, glossary terms in the plural, opening ¿
   assert.deepEqual(codes(es("Saved.", "Guardado"), "hints"), ["punctuation_differs"]);
 });
 
+test("checks: Hindi – the danda ends a sentence like the full stop, placeholders, glossary terms with endings", () => {
+  const glossary = [
+    { id: 1, lang: "hi", term: "Workspace", translation: "वर्कस्पेस", note: "" },
+    { id: 2, lang: "hi", term: "Record", translation: "रिकॉर्ड", note: "" },
+    { id: 3, lang: "hi", term: "Task", translation: "टास्क", note: "" },
+    { id: 4, lang: "hi", term: "Look", translation: "रूप-रंग", note: "" },
+  ];
+  const hi = (source: string, text: string) => check({ source, text, glossary });
+  assert.deepEqual(hi("Saved.", "सेव किया गया।").hints, [], "। for .");
+  assert.deepEqual(hi("Saved.", "सेव किया गया.").hints, [], ". is still accepted");
+  assert.deepEqual(codes(hi("Saved.", "सेव किया गया"), "hints"), ["punctuation_differs"]);
+  assert.deepEqual(hi("Saved", "सेव किया गया").hints, []);
+  assert.deepEqual(hi("Saved", "सेव किया गया।").hints.map((h) => [h.code, h.values]), [["punctuation_differs", ["", "."]]], "a danda the source does not have");
+  assert.deepEqual(codes(hi("Saved!", "सेव किया गया।"), "hints"), ["punctuation_differs"], "। is no !");
+  assert.deepEqual(hi("Delete the record?", "रिकॉर्ड हटाएं?").hints, []);
+  assert.deepEqual(hi("Version 2.0 is ready.", "वर्शन 2.0 तैयार है।").hints, [], "a dot inside a number is no sentence end");
+  assert.deepEqual(hi(" · {0} records", " · रिकॉर्ड: {0}").hints, []);
+  assert.deepEqual(codes(hi(" · {0} records", " · रिकॉर्ड"), "errors"), ["placeholders_missing"]);
+  assert.deepEqual(hi("All tasks", "सभी टास्कों").hints, [], "oblique plural");
+  assert.deepEqual(hi("Change the look", "रूप-रंग बदलें").hints, []);
+  assert.deepEqual(codes(hi("Open a workspace", "कार्यक्षेत्र खोलें"), "hints"), ["glossary_unused"]);
+});
+
 test("checks: Traditional Chinese like Simplified – no case, full-width punctuation, glossary terms inside a sentence", () => {
   const glossary = [
     { id: 1, lang: "zh-Hant", term: "Database", translation: "資料庫", note: "" },
