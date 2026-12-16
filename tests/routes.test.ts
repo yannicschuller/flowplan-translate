@@ -176,6 +176,33 @@ test("Spanish: saved for the web app and the app, refused for the website", asyn
   assert.equal(glossary("es").find((g) => g.term === "Inbox")!.translation, "Bandeja de entrada");
 });
 
+test("Hindi: saved for the web app and the app, refused for the website", async () => {
+  const { cookie } = signIn("helper-hi");
+  const reviewer = signIn("yannicschuller");
+  const save = (json: Record<string, unknown>, c = cookie) => call(() => saveRoute(req("/api/translations", { method: "POST", json, cookie: c })));
+  const web = stringId(RECORDS);
+  const missing = await save({ stringId: web, lang: "hi", text: " · रिकॉर्ड" });
+  assert.equal(missing.status, 422, "the placeholder check works for hi");
+  const suggested = await save({ stringId: web, lang: "hi", text: " · रिकॉर्ड: {0}" });
+  assert.equal(suggested.status, 200);
+  assert.equal((await body(suggested)).outcome, "suggested");
+  const accepted = await save({ stringId: web, lang: "hi", text: " · रिकॉर्ड: {0}" }, reviewer.cookie);
+  assert.equal((await body(accepted)).outcome, "accepted");
+  assert.equal(entryDetail(web, "hi")!.current!.text, " · रिकॉर्ड: {0}");
+  // The app's system texts list hi: the repository's pre-translated text counts as accepted.
+  const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' AND key='android.share_label'")!.id;
+  assert.equal(entryDetail(appText, "hi")!.current!.text, "Flowplan में सेव करें");
+  // The website does not.
+  const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
+  assert.equal(entryDetail(site, "hi"), null);
+  const refused = await save({ stringId: site, lang: "hi", text: "टेक्स्ट" }, reviewer.cookie);
+  assert.equal(refused.status, 404);
+  // The glossary takes Hindi terms.
+  const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "hi", term: "Inbox", translation: "इनबॉक्स", note: "", next: "/glossary?lang=hi" }, cookie: reviewer.cookie })));
+  assert.equal(term.headers.get("location"), "/glossary?lang=hi&saved=1");
+  assert.equal(glossary("hi").find((g) => g.term === "Inbox")!.translation, "इनबॉक्स");
+});
+
 test("roles: a translator cannot accept, sync, export or edit the glossary; a reviewer can accept", async () => {
   const translator = signIn("helper3");
   const id = stringId(RECORDS);

@@ -4,7 +4,8 @@
 // Russian came later (migration 4, RU_TERMS below), Polish after it
 // (migration 5, PL_TERMS below), European Portuguese (migration 6,
 // PT_TERMS below), Traditional Chinese (migration 7, ZH_HANT_TERMS below),
-// Spanish last (migration 8, ES_TERMS below).
+// Spanish (migration 8, ES_TERMS below), Hindi last (migration 10, HI_TERMS
+// below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
   ["Database", "Datenbank", "Base de données", "数据库"],
@@ -215,6 +216,43 @@ export const LANGUAGE_NOTES_SEED_ES = [
     lang: "es",
     note:
       "Neutral Spanish that reads naturally in Spain and in Latin America: no regional words or slang, and where the two differ, the word both understand or the one Apple, Google and Microsoft use in both (archivo, not fichero; dispositivo instead of ordenador/computadora). Informal address with «tú» everywhere (Guarda tus cambios, Elige una vista), never «usted» and never «vos»; avoid the plural «vosotros»/«ustedes» – speak to the one person reading. Opening ¿ and ¡ before questions and exclamations. Quotes “…” as in the English source. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. «Registros: {0}»).",
+  },
+];
+
+// Hindi (migration 10): the core terms in standard Hindi as Google's and
+// Microsoft's Hindi interfaces render them – established English loanwords
+// written in Devanagari (वर्कस्पेस, डेटाबेस, टेम्पलेट, डैशबोर्ड), Hindi words
+// where they are the usual UI term (सदस्य, रूप-रंग).
+const HI_TERMS: Record<string, string> = {
+  Workspace: "वर्कस्पेस",
+  Database: "डेटाबेस",
+  Whiteboard: "व्हाइटबोर्ड",
+  Journal: "जर्नल",
+  Page: "पेज",
+  Block: "ब्लॉक",
+  Template: "टेम्पलेट",
+  Record: "रिकॉर्ड",
+  Space: "स्पेस",
+  Workflow: "वर्कफ़्लो",
+  Task: "टास्क",
+  Inbox: "इनबॉक्स",
+  Dashboard: "डैशबोर्ड",
+  View: "व्यू",
+  Property: "प्रॉपर्टी",
+  Look: "रूप-रंग",
+  Marketplace: "मार्केटप्लेस",
+  Member: "सदस्य",
+  Calendar: "कैलेंडर",
+  Tag: "टैग",
+};
+
+export const GLOSSARY_SEED_HI = TERMS.map(([term, de]) => ({ lang: "hi", term, translation: HI_TERMS[term], note: `Deutsch: ${de}` }));
+
+export const LANGUAGE_NOTES_SEED_HI = [
+  {
+    lang: "hi",
+    note:
+      "Standard Hindi in Devanagari, as Google's and Microsoft's Hindi interfaces write it: established English loanwords in Devanagari (डेटाबेस, टेम्पलेट, डैशबोर्ड, सेटिंग्स) rather than coined Sanskrit words, and no Latin-script Hindi (Hinglish). Polite address with «आप» everywhere (अपने बदलाव सेव करें, कोई व्यू चुनें), never «तुम» or «तू». The danda । ends a sentence instead of the full stop, but never inside numbers, versions, addresses or code (1.5, v2.0, flowplan.org stay as they are); ? and ! as in the source. Western digits (0–9), not Devanagari digits. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. «रिकॉर्ड: {0}»).",
   },
 ];
 

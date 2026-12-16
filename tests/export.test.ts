@@ -236,6 +236,33 @@ test("Spanish: an accepted es text is written to locales/es.json, only there", a
   assert.match(repo.pulls.get(pr.number)!.body, /\| es \| 2 \|/);
 });
 
+test("Hindi: an accepted hi text is written to locales/hi.json, only there", async () => {
+  const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
+  const repo = gh.repos.get(REPO)!;
+  for (const pull of repo.pulls.values())
+    if (pull.state === "open") {
+      gh.commitFiles(REPO, "main", Object.fromEntries(repo.commits.get(repo.branches.get(pull.head)!)!.files), "merge");
+      Object.assign(pull, { state: "closed", merged: true });
+    }
+  await syncRepo(REPO);
+  await assert.rejects(createPullRequest(reviewer, REPO), (e: HttpError) => e.code === "nothing_to_export");
+  const before = gh.fileAt(REPO, "main", "locales/hi.json")!;
+  const spanish = gh.fileAt(REPO, "main", "locales/es.json")!;
+  saveTranslation(reviewer, id("Database"), "hi", "डेटाबेस");
+  saveTranslation(reviewer, id(" · {0} records"), "hi", " · रिकॉर्ड: {0}");
+  const pr = await createPullRequest(reviewer, REPO);
+  assert.deepEqual(pr.files, ["locales/hi.json"]);
+  assert.deepEqual(pr.languages, { hi: 2 });
+  const head = repo.pulls.get(pr.number)!.head;
+  const written = gh.fileAt(REPO, head, "locales/hi.json")!;
+  assert.equal(JSON.parse(written).Database, "डेटाबेस");
+  assert.match(written, /"Database": "डेटाबेस"/, "Devanagari written as text, not escaped");
+  assert.equal(Object.keys(JSON.parse(written)).join(), Object.keys(JSON.parse(before)).join(), "same keys, same order");
+  assert.equal(written.split("\n").filter((line, i) => line !== before.split("\n")[i]).length, 2, "only the two changed lines");
+  assert.equal(gh.fileAt(REPO, head, "locales/es.json"), spanish, "Spanish untouched");
+  assert.match(repo.pulls.get(pr.number)!.body, /\| hi \| 2 \|/);
+});
+
 test("Traditional Chinese: an accepted zh-Hant text is written to locales/zh-Hant.json, only there", async () => {
   const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
   const repo = gh.repos.get(REPO)!;

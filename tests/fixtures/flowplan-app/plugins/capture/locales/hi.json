@@ -1,0 +1,12 @@
+{
+  "heading": "Flowplan में सेव करें",
+  "cancel": "रद्द करें",
+  "save": "सेव करें",
+  "close": "बंद करें",
+  "titleField": "शीर्षक (वैकल्पिक)",
+  "textField": "टेक्स्ट (वैकल्पिक)",
+  "saved": "{target} में सेव किया गया",
+  "failed": "सेव नहीं हुआ: {error}",
+  "tooMany": "एक बार में ज़्यादा से ज़्यादा फ़ाइलें: {count}।",
+  "tooLarge": "{name} {mb} MB से बड़ी है।"
+}

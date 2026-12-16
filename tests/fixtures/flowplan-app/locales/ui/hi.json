@@ -1,0 +1,16 @@
+{
+  "setupTitle": "Flowplan में आपका स्वागत है",
+  "setupText": "app.flowplan.org से कनेक्ट करें या अपने Flowplan इंस्टेंस का पता डालें।",
+  "setupHint": "आप बाद में ऐप की सेटिंग्स में “प्रोफ़ाइल” के अंतर्गत और इंस्टेंस जोड़ सकते हैं। प्रोफ़ाइल वहीं बदलें या ऐप आइकन को दबाकर रखें: “प्रोफ़ाइल बदलें”।",
+  "label": "इंस्टेंस का पता",
+  "placeholder": "https://flowplan.your-company.com",
+  "connect": "कनेक्ट करें",
+  "connecting": "कनेक्ट हो रहा है …",
+  "unreachable": "{server} पर कोई जवाब नहीं दे रहा है। पता और अपना इंटरनेट कनेक्शन जांचें।",
+  "redirect": "{server} आपको {detail} पर भेजता है। वह पता डालें।",
+  "notFlowplan": "{server} पर कोई Flowplan नहीं चल रहा है।",
+  "connectingTo": "{server} से कनेक्ट हो रहा है …",
+  "offlineServer": "{server} अभी जवाब नहीं दे रहा है।",
+  "offlineCopyAt": "इस डिवाइस पर ऑफ़लाइन कॉपी, {age} अपडेट की गई",
+  "tooManyProfiles": "ज़्यादा से ज़्यादा प्रोफ़ाइल: {count}।"
+}

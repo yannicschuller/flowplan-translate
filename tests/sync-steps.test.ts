@@ -93,14 +93,14 @@ test("a sync skips components whose files did not change, without downloading th
   gh.commitFiles(REPO, "main", { ...original, "README.md": "# Flowplan\n" });
   const first = await syncRepo(REPO);
   assert.deepEqual(first.errors, []);
-  assert.equal(downloads(), 9, "en, de and seven target languages");
+  assert.equal(downloads(), 10, "en, de and eight target languages");
   const before = dump();
 
   // A push that touches no catalogue: only the directory listings are read.
   gh.commitFiles(REPO, "main", { "README.md": "# Flowplan\n\nMore.\n" }, "unrelated");
   const calls = gh.calls.length;
   const second = await syncRepo(REPO);
-  assert.equal(downloads(), 9, "nothing downloaded");
+  assert.equal(downloads(), 10, "nothing downloaded");
   assert.deepEqual(
     gh.calls.slice(calls).map((c) => c.path.replace(/^\/repos\/[^/]+\/[^/]+/, "")).sort(),
     ["/contents/locales", "/contents/locales/reference", "/git/ref/heads/main"],
@@ -114,14 +114,14 @@ test("a sync skips components whose files did not change, without downloading th
   const [key] = Object.keys(JSON.parse(original["locales/fr.json"]));
   gh.commitFiles(REPO, "main", { "locales/fr.json": edit(original["locales/fr.json"], { [key]: "Nouveau" }) }, "fr");
   await syncRepo(REPO);
-  assert.equal(downloads(), 18);
+  assert.equal(downloads(), 20);
   assert.equal(
     one<{ text: string }>("SELECT t.text FROM translations t JOIN strings s ON s.id=t.string_id WHERE s.key=? AND t.lang='fr' AND t.status='accepted'", key)!.text,
     "Nouveau",
   );
   // "Sync now" (forced): everything again, unchanged or not.
   await queueSync(REPO, { force: true });
-  assert.equal(downloads(), 27);
+  assert.equal(downloads(), 30);
   // A file that is gone counts as a change too.
   gh.commitFiles(REPO, "main", {}, "noop");
   const repo = gh.repos.get(REPO)!;

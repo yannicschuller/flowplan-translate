@@ -1,0 +1,12 @@
+{
+  "Add a task": "टास्क जोड़ें",
+  "Adds a task to a list or database in Flowplan.": "Flowplan में किसी लिस्ट या डेटाबेस में टास्क जोड़ता है।",
+  "What's the task?": "टास्क क्या है?",
+  "Due": "नियत तारीख",
+  "List": "लिस्ट",
+  "Added to %@": "%@ में जोड़ा गया",
+  "Added to %@, due %@": "%@ में जोड़ा गया, नियत तारीख %@",
+  "%d due today": "आज नियत: %d",
+  "%d overdue": "समय से पीछे: %d",
+  "%@: %@": "%@: %@"
+}

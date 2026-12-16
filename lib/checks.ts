@@ -16,9 +16,10 @@ export const countBytes = (text: string) => new TextEncoder().encode(text.trim()
 // are normalised to \n before the check, so a \r is an error here too.
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
 
-// Final punctuation, with the full-width and French forms counted as the same.
+// Final punctuation, with the full-width and French forms counted as the same,
+// and the Hindi danda (।) as the full stop.
 const FINAL: Record<string, string> = {
-  ".": ".", "。": ".", "．": ".",
+  ".": ".", "。": ".", "．": ".", "।": ".",
   "!": "!", "！": "!",
   "?": "?", "？": "?",
   ":": ":", "：": ":",

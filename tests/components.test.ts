@@ -10,7 +10,7 @@ import { glossary, languageNote } from "../lib/glossary";
 
 useTempData();
 
-test("components.json: every catalogue, valid, Russian, Polish, Portuguese and Spanish for web app, app and desktop, Traditional Chinese for the web app", () => {
+test("components.json: every catalogue, valid, Russian, Polish, Portuguese, Spanish and Hindi for web app, app and desktop, Traditional Chinese for the web app", () => {
   const list = components();
   assert.deepEqual(list.map((c) => c.id), [
     "flowplan-web",
@@ -25,8 +25,8 @@ test("components.json: every catalogue, valid, Russian, Polish, Portuguese and S
     "flowplan-website-demo",
   ]);
   const web = list[0];
-  assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es"]);
-  for (const c of list.slice(1)) assert.deepEqual(c.targets, c.id.startsWith("flowplan-website") ? ["fr", "zh"] : ["fr", "zh", "ru", "pl", "pt", "es"], c.id);
+  assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"]);
+  for (const c of list.slice(1)) assert.deepEqual(c.targets, c.id.startsWith("flowplan-website") ? ["fr", "zh"] : ["fr", "zh", "ru", "pl", "pt", "es", "hi"], c.id);
   assert.equal((web.files as Record<string, string>).de, "locales/reference/de.json");
   assert.equal((web.files as Record<string, string>).ru, "locales/ru.json");
   assert.equal((web.files as Record<string, string>).pl, "locales/pl.json");
@@ -39,6 +39,11 @@ test("components.json: every catalogue, valid, Russian, Polish, Portuguese and S
   assert.equal((list.find((c) => c.id === "flowplan-app-system")!.files as Record<string, string>).es, "locales/es.json");
   assert.equal((list.find((c) => c.id === "flowplan-app-ui")!.files as Record<string, string>).es, "locales/ui/es.json");
   assert.equal((list.find((c) => c.id === "flowplan-desktop")!.files as Record<string, string>).es, "locales/es.json");
+  // Hindi: the same catalogues as Spanish.
+  assert.equal((web.files as Record<string, string>).hi, "locales/hi.json");
+  assert.equal((list.find((c) => c.id === "flowplan-app-system")!.files as Record<string, string>).hi, "locales/hi.json");
+  assert.equal((list.find((c) => c.id === "flowplan-app-ui")!.files as Record<string, string>).hi, "locales/ui/hi.json");
+  assert.equal((list.find((c) => c.id === "flowplan-desktop")!.files as Record<string, string>).hi, "locales/hi.json");
   const ui = list.find((c) => c.id === "flowplan-app-ui")!;
   assert.equal((ui.files as Record<string, string>).pt, "locales/ui/pt.json");
   assert.equal((list.find((c) => c.id === "flowplan-desktop")!.files as Record<string, string>).ru, "locales/ru.json");
@@ -51,6 +56,9 @@ test("components.json: every catalogue, valid, Russian, Polish, Portuguese and S
   // Spanish: es-ES in both stores.
   assert.equal(txtFiles(store, "es").get("app-store/name"), "store/app-store/es-ES/name.txt");
   assert.equal(txtFiles(store, "es").get("google-play/title"), "store/google-play/es-ES/title.txt");
+  // Hindi: hi in the App Store, hi-IN on Google Play.
+  assert.equal(txtFiles(store, "hi").get("app-store/keywords"), "store/app-store/hi/keywords.txt");
+  assert.equal(txtFiles(store, "hi").get("google-play/short_description"), "store/google-play/hi-IN/short_description.txt");
   assert.equal(txtFiles(store, "pl").get("app-store/keywords"), "store/app-store/pl/keywords.txt");
   assert.equal(txtFiles(store, "pl").get("google-play/short_description"), "store/google-play/pl-PL/short_description.txt");
   assert.equal(txtFiles(store, "ru").get("app-store/subtitle"), "store/app-store/ru/subtitle.txt");
@@ -195,6 +203,34 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal((esDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
   // Migration 9: what each component's last import was made from (lib/sync.ts).
   assert.ok(esDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='component_imports'").get());
-  assert.equal(SCHEMA_VERSION, 9);
+  assert.ok(SCHEMA_VERSION >= 9);
   esDb.close();
+  // Hindi (migration 10): every core term, English loanwords in Devanagari, and "आप" as the note.
+  const hi = glossary("hi");
+  assert.deepEqual(hi.map((g) => g.term).sort(), glossary("fr").map((g) => g.term).sort());
+  const hiTerm = (t: string) => hi.find((g) => g.term === t)!.translation;
+  assert.equal(hiTerm("Workspace"), "वर्कस्पेस");
+  assert.equal(hiTerm("Database"), "डेटाबेस");
+  assert.equal(hiTerm("Whiteboard"), "व्हाइटबोर्ड");
+  assert.equal(hiTerm("Workflow"), "वर्कफ़्लो");
+  assert.equal(hiTerm("Look"), "रूप-रंग");
+  assert.equal(hiTerm("Member"), "सदस्य");
+  assert.equal(hiTerm("Tag"), "टैग");
+  assert.match(hi.find((g) => g.term === "Record")!.note, /^Deutsch: Eintrag$/);
+  assert.match(languageNote("hi"), /Standard Hindi in Devanagari.*«आप».*never «तुम».*danda ।.*Western digits/);
+  // Migration 10 again over an edited and a deleted Hindi term keeps the edit, refills the gap, keeps the note.
+  const hiDb = new DatabaseSync(":memory:");
+  migrate(hiDb);
+  hiDb.prepare("UPDATE glossary SET translation=? WHERE lang='hi' AND term='Member'").run("मेंबर");
+  hiDb.prepare("DELETE FROM glossary WHERE lang='hi' AND term='Tag'").run();
+  hiDb.prepare("UPDATE language_notes SET note=? WHERE lang='hi'").run("Reviewer note");
+  hiDb.prepare("UPDATE schema_version SET version=9").run();
+  migrate(hiDb);
+  const hiDbTerm = (t: string) => (hiDb.prepare("SELECT translation FROM glossary WHERE lang='hi' AND term=?").get(t) as { translation: string }).translation;
+  assert.equal(hiDbTerm("Member"), "मेंबर");
+  assert.equal(hiDbTerm("Tag"), "टैग");
+  assert.equal((hiDb.prepare("SELECT note FROM language_notes WHERE lang='hi'").get() as { note: string }).note, "Reviewer note");
+  assert.equal((hiDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
+  assert.equal(SCHEMA_VERSION, 10);
+  hiDb.close();
 });
