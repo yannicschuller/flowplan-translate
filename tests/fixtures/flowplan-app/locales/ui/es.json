@@ -1,0 +1,16 @@
+{
+  "setupTitle": "Te damos la bienvenida a Flowplan",
+  "setupText": "Conéctate a app.flowplan.org o introduce la dirección de tu propia instancia de Flowplan.",
+  "setupHint": "Puedes añadir más instancias más tarde en los ajustes de la app, en “Perfiles”. Cambia de perfil allí o manteniendo pulsado el icono de la app: “Cambiar de perfil”.",
+  "label": "Dirección de la instancia",
+  "placeholder": "https://flowplan.tu-empresa.com",
+  "connect": "Conectar",
+  "connecting": "Conectando …",
+  "unreachable": "Nada responde en {server}. Comprueba la dirección y tu conexión a internet.",
+  "redirect": "{server} redirige a {detail}. Introduce esa dirección.",
+  "notFlowplan": "No hay ningún Flowplan funcionando en {server}.",
+  "connectingTo": "Conectando con {server} …",
+  "offlineServer": "{server} no responde en este momento.",
+  "offlineCopyAt": "Copia sin conexión en este dispositivo, actualizada {age}",
+  "tooManyProfiles": "Como máximo {count} perfiles."
+}

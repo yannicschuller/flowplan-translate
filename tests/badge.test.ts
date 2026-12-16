@@ -90,6 +90,7 @@ for (const [lang, label, word] of [
   ["ru", "Русский", "Рабочее пространство"],
   ["pl", "Polski", "Obszar roboczy"],
   ["pt", "Português", "Espaço de trabalho"],
+  ["es", "Español", "Espacio de trabajo"],
 ] as const)
   test(`${label}: only components that translate ${lang} count (web app, app, desktop – not the website)`, async () => {
     const web = coverage(["flowplan-web"], lang);

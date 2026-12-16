@@ -158,6 +158,24 @@ test("checks: Portuguese – placeholders, glossary terms in the plural", () => 
   assert.deepEqual(codes(pt("Open a record", "Abrir uma entrada"), "hints"), ["glossary_unused"]);
 });
 
+test("checks: Spanish – placeholders, glossary terms in the plural, opening ¿ and ¡", () => {
+  const glossary = [
+    { id: 1, lang: "es", term: "Workspace", translation: "Espacio de trabajo", note: "" },
+    { id: 2, lang: "es", term: "Database", translation: "Base de datos", note: "" },
+    { id: 3, lang: "es", term: "Record", translation: "Registro", note: "" },
+    { id: 4, lang: "es", term: "Property", translation: "Propiedad", note: "" },
+  ];
+  const es = (source: string, text: string) => check({ source, text, glossary });
+  assert.deepEqual(es(" · {0} records", " · registros: {0}").hints, []);
+  assert.deepEqual(codes(es(" · {0} records", " · registros"), "errors"), ["placeholders_missing"]);
+  assert.deepEqual(es("All workspaces", "Todos los espacios de trabajo").hints, [], "plural");
+  assert.deepEqual(es("Two databases", "Dos bases de datos").hints, [], "plural");
+  assert.deepEqual(es("Edit properties", "Editar propiedades").hints, [], "plural in -es");
+  assert.deepEqual(es("Delete the record?", "¿Eliminar el registro?").hints, [], "the opening ¿ does not change the final mark");
+  assert.deepEqual(codes(es("Open a record", "Abrir una entrada"), "hints"), ["glossary_unused"]);
+  assert.deepEqual(codes(es("Saved.", "Guardado"), "hints"), ["punctuation_differs"]);
+});
+
 test("checks: Traditional Chinese like Simplified – no case, full-width punctuation, glossary terms inside a sentence", () => {
   const glossary = [
     { id: 1, lang: "zh-Hant", term: "Database", translation: "資料庫", note: "" },

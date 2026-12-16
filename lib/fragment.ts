@@ -29,15 +29,17 @@ export function initialCase(text: string, styles: PlaceholderStyle[] = []): "low
 }
 
 // Marks that a fragment starts or ends with (·, …, :, –, →, …). Opening
-// brackets and quotes at the start, closing ones at the end, and the
-// sentence ends . ! ? are ordinary text, no sign of a fragment.
+// brackets and quotes at the start, closing ones at the end, the sentence
+// ends . ! ? and Spanish's opening ¿ ¡ are ordinary text, no sign of a
+// fragment.
 const MARK = /[\p{P}\p{S}]/u;
 const QUOTE = /["'«»“”„‘’‚‹›「」『』]/u;
 const SENTENCE_END = /[.!?。！？．]/u;
+const SENTENCE_START = /[¿¡]/u;
 
 export function leadingMark(text: string, styles: PlaceholderStyle[] = []) {
   const first = [...withoutPlaceholders(text, styles).trimStart()][0] ?? "";
-  if (!MARK.test(first) || QUOTE.test(first) || /\p{Ps}|\p{Pi}/u.test(first)) return "";
+  if (!MARK.test(first) || QUOTE.test(first) || SENTENCE_START.test(first) || /\p{Ps}|\p{Pi}/u.test(first)) return "";
   return first;
 }
 

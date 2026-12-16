@@ -3,8 +3,8 @@
 // the German term as a note. Reviewers maintain the glossary afterwards.
 // Russian came later (migration 4, RU_TERMS below), Polish after it
 // (migration 5, PL_TERMS below), European Portuguese (migration 6,
-// PT_TERMS below), Traditional Chinese last (migration 7, ZH_HANT_TERMS
-// below).
+// PT_TERMS below), Traditional Chinese (migration 7, ZH_HANT_TERMS below),
+// Spanish last (migration 8, ES_TERMS below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
   ["Database", "Datenbank", "Base de données", "数据库"],
@@ -178,6 +178,43 @@ export const LANGUAGE_NOTES_SEED_ZH_HANT = [
     lang: "zh-Hant",
     note:
       "Traditional Chinese (zh-Hant) with Taiwan terminology (zh-TW), as Apple, Google and Microsoft write it for Taiwan: 設定, 檔案, 資料夾, 資料庫, 程式, 帳號, 行事曆, 範本, 檢視 – never Simplified characters, and not the Simplified terms converted character by character (not 設置, 文件, 數據庫, 視圖). Informal address «你», as the Simplified catalogue uses it, not «您». Full-width punctuation (，。：；？！); quotes 「」 (nested 『』). No spaces between Chinese characters; a space between Chinese and Latin words, numbers or placeholders. There are no plural rules in the code.",
+  },
+];
+
+// Spanish (migration 8, flowplan#1244): the core terms in neutral Spanish
+// that reads naturally in Spain and in Latin America – the words Apple,
+// Google and Microsoft use in both ("Base de datos", "Plantilla", "Registro",
+// "Vista", "Panel", "Apariencia"); Marketplace kept as the name.
+const ES_TERMS: Record<string, string> = {
+  Workspace: "Espacio de trabajo",
+  Database: "Base de datos",
+  Whiteboard: "Pizarra",
+  Journal: "Diario",
+  Page: "Página",
+  Block: "Bloque",
+  Template: "Plantilla",
+  Record: "Registro",
+  Space: "Espacio",
+  Workflow: "Flujo de trabajo",
+  Task: "Tarea",
+  Inbox: "Bandeja de entrada",
+  Dashboard: "Panel",
+  View: "Vista",
+  Property: "Propiedad",
+  Look: "Apariencia",
+  Marketplace: "Marketplace",
+  Member: "Miembro",
+  Calendar: "Calendario",
+  Tag: "Etiqueta",
+};
+
+export const GLOSSARY_SEED_ES = TERMS.map(([term, de]) => ({ lang: "es", term, translation: ES_TERMS[term], note: `Deutsch: ${de}` }));
+
+export const LANGUAGE_NOTES_SEED_ES = [
+  {
+    lang: "es",
+    note:
+      "Neutral Spanish that reads naturally in Spain and in Latin America: no regional words or slang, and where the two differ, the word both understand or the one Apple, Google and Microsoft use in both (archivo, not fichero; dispositivo instead of ordenador/computadora). Informal address with «tú» everywhere (Guarda tus cambios, Elige una vista), never «usted» and never «vos»; avoid the plural «vosotros»/«ustedes» – speak to the one person reading. Opening ¿ and ¡ before questions and exclamations. Quotes “…” as in the English source. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. «Registros: {0}»).",
   },
 ];
 

@@ -1,0 +1,12 @@
+{
+  "Add a task": "Añadir una tarea",
+  "Adds a task to a list or database in Flowplan.": "Añade una tarea a una lista o base de datos en Flowplan.",
+  "What's the task?": "¿Cuál es la tarea?",
+  "Due": "Vencimiento",
+  "List": "Lista",
+  "Added to %@": "Añadida a %@",
+  "Added to %@, due %@": "Añadida a %@, vence %@",
+  "%d due today": "Para hoy: %d",
+  "%d overdue": "Atrasadas: %d",
+  "%@: %@": "%@: %@"
+}

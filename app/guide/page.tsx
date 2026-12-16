@@ -314,6 +314,44 @@ export default async function Guide() {
           </ul>
         </section>
 
+        <section className="card stack" aria-labelledby="g-es">
+          <h2 id="g-es">
+            <span lang="es">Español</span> <span className="muted">· {t("Spanisch", "Spanish")}</span>
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Neutrales Spanisch, das sich in Spanien und in Lateinamerika natürlich liest: keine regionalen Wörter, kein Slang. Wo sich beide unterscheiden, nimm das Wort, das beide verstehen („archivo“ statt „fichero“, „dispositivo“ statt „ordenador“ oder „computadora“).",
+                "Neutral Spanish that reads naturally in Spain and in Latin America: no regional words, no slang. Where the two differ, pick the word both understand (“archivo” rather than “fichero”, “dispositivo” rather than “ordenador” or “computadora”).",
+              )}
+            </li>
+            <li>
+              {t(
+                "Anrede mit „tú“ („Guarda tus cambios“, „Elige una vista“), nie „usted“ und nie „vos“; sprich die eine Person an, die liest, statt „vosotros“ oder „ustedes“.",
+                "Address with “tú” (“Guarda tus cambios”, “Elige una vista”), never “usted” and never “vos”; speak to the one person reading rather than “vosotros” or “ustedes”.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Frage- und Ausrufezeichen auch am Anfang (¿…?, ¡…!). Der Code hat keine Pluralregeln: Bei Zahlen wähle eine Form, die auch zu 1 passt.",
+                "Opening question and exclamation marks too (¿…?, ¡…!). The code has no plural rules: with numbers, pick a form that also fits 1.",
+              )}
+              <dl className="guide-example">
+                <Example label={t("Englisch", "English")} text=" · {0} records" lang="en" />
+                <Example label="✓" text=" · registros: {0}" lang="es" />
+                <Example label="✗" text=" · {0} registros" lang="es" bad />
+              </dl>
+            </li>
+            <li>
+              {t(
+                "Verwende die offiziellen Begriffe der Plattformen, die in beiden Regionen gelten, und Flowplans ",
+                "Use the platforms' official terms that hold in both regions, and Flowplan's ",
+              )}
+              <Link href="/glossary?lang=es">{t("Glossar", "glossary")}</Link>.
+            </li>
+          </ul>
+        </section>
+
         <section className="card stack" aria-labelledby="g-unsure">
           <h2 id="g-unsure">{t("Wenn du unsicher bist", "When you're unsure")}</h2>
           <ul>

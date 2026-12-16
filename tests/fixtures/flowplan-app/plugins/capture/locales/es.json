@@ -1,0 +1,12 @@
+{
+  "heading": "Guardar en Flowplan",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "close": "Cerrar",
+  "titleField": "Título (opcional)",
+  "textField": "Texto (opcional)",
+  "saved": "Guardado en {target}",
+  "failed": "No se guardó: {error}",
+  "tooMany": "Como máximo {count} archivos a la vez.",
+  "tooLarge": "{name} tiene más de {mb} MB."
+}
