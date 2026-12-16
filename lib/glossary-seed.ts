@@ -4,7 +4,7 @@
 // Russian came later (migration 4, RU_TERMS below), Polish after it
 // (migration 5, PL_TERMS below), European Portuguese (migration 6,
 // PT_TERMS below), Traditional Chinese (migration 7, ZH_HANT_TERMS below),
-// Spanish (migration 8, ES_TERMS below), Hindi last (migration 9, HI_TERMS
+// Spanish (migration 8, ES_TERMS below), Hindi last (migration 10, HI_TERMS
 // below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
@@ -219,7 +219,7 @@ export const LANGUAGE_NOTES_SEED_ES = [
   },
 ];
 
-// Hindi (migration 9): the core terms in standard Hindi as Google's and
+// Hindi (migration 10): the core terms in standard Hindi as Google's and
 // Microsoft's Hindi interfaces render them – established English loanwords
 // written in Devanagari (वर्कस्पेस, डेटाबेस, टेम्पलेट, डैशबोर्ड), Hindi words
 // where they are the usual UI term (सदस्य, रूप-रंग).

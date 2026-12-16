@@ -201,8 +201,11 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal(esDbTerm("Tag"), "Etiqueta");
   assert.equal((esDb.prepare("SELECT note FROM language_notes WHERE lang='es'").get() as { note: string }).note, "Reviewer note");
   assert.equal((esDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
+  // Migration 9: what each component's last import was made from (lib/sync.ts).
+  assert.ok(esDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='component_imports'").get());
+  assert.ok(SCHEMA_VERSION >= 9);
   esDb.close();
-  // Hindi (migration 9): every core term, English loanwords in Devanagari, and "आप" as the note.
+  // Hindi (migration 10): every core term, English loanwords in Devanagari, and "आप" as the note.
   const hi = glossary("hi");
   assert.deepEqual(hi.map((g) => g.term).sort(), glossary("fr").map((g) => g.term).sort());
   const hiTerm = (t: string) => hi.find((g) => g.term === t)!.translation;
@@ -215,19 +218,19 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal(hiTerm("Tag"), "टैग");
   assert.match(hi.find((g) => g.term === "Record")!.note, /^Deutsch: Eintrag$/);
   assert.match(languageNote("hi"), /Standard Hindi in Devanagari.*«आप».*never «तुम».*danda ।.*Western digits/);
-  // Migration 9 again over an edited and a deleted Hindi term keeps the edit, refills the gap, keeps the note.
+  // Migration 10 again over an edited and a deleted Hindi term keeps the edit, refills the gap, keeps the note.
   const hiDb = new DatabaseSync(":memory:");
   migrate(hiDb);
   hiDb.prepare("UPDATE glossary SET translation=? WHERE lang='hi' AND term='Member'").run("मेंबर");
   hiDb.prepare("DELETE FROM glossary WHERE lang='hi' AND term='Tag'").run();
   hiDb.prepare("UPDATE language_notes SET note=? WHERE lang='hi'").run("Reviewer note");
-  hiDb.prepare("UPDATE schema_version SET version=8").run();
+  hiDb.prepare("UPDATE schema_version SET version=9").run();
   migrate(hiDb);
   const hiDbTerm = (t: string) => (hiDb.prepare("SELECT translation FROM glossary WHERE lang='hi' AND term=?").get(t) as { translation: string }).translation;
   assert.equal(hiDbTerm("Member"), "मेंबर");
   assert.equal(hiDbTerm("Tag"), "टैग");
   assert.equal((hiDb.prepare("SELECT note FROM language_notes WHERE lang='hi'").get() as { note: string }).note, "Reviewer note");
   assert.equal((hiDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 9);
+  assert.equal(SCHEMA_VERSION, 10);
   hiDb.close();
 });

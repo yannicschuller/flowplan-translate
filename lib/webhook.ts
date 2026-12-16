@@ -5,7 +5,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { config } from "./config";
 import { HttpError, json, readBody } from "./http";
-import { componentsOf } from "./components";
+import { allPaths, componentsOf } from "./components";
 import { queueSync } from "./sync";
 import { markPull } from "./pulls";
 import { one } from "./db";
@@ -20,6 +20,28 @@ export function verifySignature(secret: string, body: Buffer, header: string | n
   return sent.length === expected.length && timingSafeEqual(sent, expected);
 }
 
+type PushPayload = { forced?: boolean; created?: boolean; deleted?: boolean; commits?: unknown };
+// GitHub lists at most this many commits of a push; a longer push may hold more.
+const MAX_LISTED_COMMITS = 2048;
+
+// Whether a push may have changed one of the files: false only when the
+// payload lists every commit with its added, modified and removed paths and
+// none of them is one of `paths` (most pushes to flowplan's main touch no
+// catalogue). Anything unusual (a forced push, a new branch, a list that may
+// be cut off, a commit without file lists) counts as a change.
+export function pushTouches(payload: PushPayload, paths: Set<string>): boolean {
+  const commits = payload.commits;
+  if (payload.forced || payload.created || payload.deleted) return true;
+  if (!Array.isArray(commits) || !commits.length || commits.length >= MAX_LISTED_COMMITS) return true;
+  for (const commit of commits as Record<string, unknown>[])
+    for (const field of ["added", "modified", "removed"]) {
+      const list = commit?.[field];
+      if (!Array.isArray(list)) return true;
+      if (list.some((path) => typeof path !== "string" || paths.has(path))) return true;
+    }
+  return false;
+}
+
 export async function webhookRoute(request: Request, start: (repo: string) => unknown = queueSync) {
   const secret = config.webhookSecret();
   if (!secret) throw new HttpError(503, "webhook_off", "The webhook is not configured (TRANSLATE_WEBHOOK_SECRET).");
@@ -28,7 +50,7 @@ export async function webhookRoute(request: Request, start: (repo: string) => un
   const event = request.headers.get("x-github-event") || "";
   if (event === "ping") return json({ ok: true, pong: true });
   if (event !== "push" && event !== "pull_request") return json({ ok: true, ignored: "event" }, { status: 202 });
-  let payload: { ref?: string; action?: string; repository?: { full_name?: string }; pull_request?: { number?: number; merged?: boolean } };
+  let payload: PushPayload & { ref?: string; action?: string; repository?: { full_name?: string }; pull_request?: { number?: number; merged?: boolean } };
   try {
     payload = JSON.parse(body.toString("utf8"));
   } catch {
@@ -46,9 +68,11 @@ export async function webhookRoute(request: Request, start: (repo: string) => un
     return json({ ok: true, pull: number });
   }
   if (payload.ref !== `refs/heads/${list[0].branch}`) return json({ ok: true, ignored: "ref" }, { status: 202 });
-  // In the background: GitHub waits at most ten seconds for an answer.
+  if (!pushTouches(payload, new Set(list.flatMap(allPaths)))) return json({ ok: true, ignored: "paths" }, { status: 202 });
+  // In the background: GitHub waits at most ten seconds for an answer. Every
+  // failure is caught and logged – never an unhandled rejection.
   void Promise.resolve()
     .then(() => start(repo))
-    .catch((error) => console.error(`Sync of ${repo} failed:`, error));
+    .catch((error) => console.error(`Sync of ${repo} failed:`, error instanceof Error ? error.message : error));
   return json({ ok: true, sync: repo }, { status: 202 });
 }

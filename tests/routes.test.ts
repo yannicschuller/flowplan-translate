@@ -310,3 +310,44 @@ test("sign-in: state checked, user read once, only the session's hash stored, si
   assert.match(secure.headers.get("set-cookie")!, /Secure/);
   process.env.TRANSLATE_URL = BASE;
 });
+
+test("webhook: a push that touches no catalogue starts no sync; anything unclear does", async () => {
+  process.env.TRANSLATE_WEBHOOK_SECRET = "s3cret";
+  const started: string[] = [];
+  const start = (repo: string) => started.push(repo);
+  const push = (extra: Record<string, unknown>) => JSON.stringify({ ref: "refs/heads/main", repository: { full_name: "yannicschuller/flowplan" }, ...extra });
+  const send = async (payload: string) => body(await call(() => webhookRoute(hook(payload, sign("s3cret", payload)), start)));
+  const commit = (modified: string[], added: string[] = [], removed: string[] = []) => ({ id: "abc", added, modified, removed });
+  assert.equal((await send(push({ commits: [commit(["README.md"]), commit(["lib/a.ts"], ["lib/b.ts"], ["docs/x.md"])] }))).ignored, "paths");
+  assert.equal((await send(push({ commits: [commit(["README.md"]), commit(["locales/fr.json"])] }))).sync, "yannicschuller/flowplan");
+  assert.equal((await send(push({ commits: [commit([], ["locales/reference/de.json"])] }))).sync, "yannicschuller/flowplan", "added");
+  assert.equal((await send(push({ commits: [commit([], [], ["locales/es.json"])] }))).sync, "yannicschuller/flowplan", "removed");
+  assert.equal((await send(push({ forced: true, commits: [commit(["README.md"])] }))).sync, "yannicschuller/flowplan", "forced push");
+  assert.equal((await send(push({ commits: [] }))).sync, "yannicschuller/flowplan", "no commit list");
+  assert.equal((await send(push({ commits: [{ id: "abc" }] }))).sync, "yannicschuller/flowplan", "no file lists");
+  assert.equal((await send(push({}))).sync, "yannicschuller/flowplan");
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(started.length, 7, "every push but the first");
+});
+
+test("webhook: a sync that fails in the background is logged, never an unhandled rejection", async () => {
+  process.env.TRANSLATE_WEBHOOK_SECRET = "s3cret";
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  const logged: unknown[] = [];
+  const log = console.error;
+  console.error = (...args: unknown[]) => logged.push(args);
+  try {
+    const payload = JSON.stringify({ ref: "refs/heads/main", repository: { full_name: "yannicschuller/flowplan" } });
+    const res = await call(() => webhookRoute(hook(payload, sign("s3cret", payload)), async () => Promise.reject(new TypeError("terminated"))));
+    assert.equal(res.status, 202);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  } finally {
+    console.error = log;
+    process.off("unhandledRejection", onUnhandled);
+  }
+  assert.deepEqual(unhandled, []);
+  assert.equal(logged.length, 1);
+  assert.match(String((logged[0] as unknown[]).join(" ")), /Sync of yannicschuller\/flowplan failed: terminated/);
+});

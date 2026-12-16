@@ -1,6 +1,6 @@
 // One SQLite file in the data directory (node:sqlite). The schema is built by
 // numbered migrations; the table schema_version holds the last one applied.
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "./config";
@@ -155,12 +155,22 @@ const MIGRATIONS: string[] = [
   seedSql(GLOSSARY_SEED_ZH_HANT, LANGUAGE_NOTES_SEED_ZH_HANT),
   // 8: Spanish (es, flowplan#1244) – its core glossary terms and its language note
   seedSql(GLOSSARY_SEED_ES, LANGUAGE_NOTES_SEED_ES),
-  // 9: Hindi (hi) – its core glossary terms and its language note
+  // 9: per component, what its last import was made from (the component's
+  // configuration and the git blob SHAs of its files) and what it reported –
+  // a sync skips a component whose files did not change.
+  `CREATE TABLE IF NOT EXISTS component_imports (
+     component_id TEXT PRIMARY KEY,
+     fingerprint TEXT NOT NULL,
+     errors TEXT NOT NULL DEFAULT '[]',
+     notes TEXT NOT NULL DEFAULT '[]',
+     imported_at INTEGER NOT NULL
+   );`,
+  // 10: Hindi (hi) – its core glossary terms and its language note
   seedSql(GLOSSARY_SEED_HI, LANGUAGE_NOTES_SEED_HI),
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
-const holder = globalThis as unknown as { translateDb?: { db: DatabaseSync; dir: string } };
+const holder = globalThis as unknown as { translateDb?: { db: DatabaseSync; dir: string; statements: Map<string, StatementSync> } };
 
 export function migrate(db: DatabaseSync) {
   db.exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)");
@@ -194,7 +204,7 @@ export function db(): DatabaseSync {
   migrate(conn);
   // components.json → the components table, on every start.
   upsertComponents(conn);
-  holder.translateDb = { db: conn, dir };
+  holder.translateDb = { db: conn, dir, statements: new Map() };
   return conn;
 }
 export function closeDb() {
@@ -202,14 +212,31 @@ export function closeDb() {
   holder.translateDb = undefined;
 }
 
+// Prepared statements are kept per SQL text: a sync runs the same few
+// statements hundreds of thousands of times, and preparing each anew cost
+// most of its time (and native memory until the next GC). Bounded, as some
+// statements are built with a variable number of placeholders.
+const MAX_STATEMENTS = 200;
+function prepared(sql: string): StatementSync {
+  db();
+  const cache = holder.translateDb!.statements;
+  let stmt = cache.get(sql);
+  if (!stmt) {
+    if (cache.size >= MAX_STATEMENTS) cache.delete(cache.keys().next().value!);
+    stmt = holder.translateDb!.db.prepare(sql);
+    cache.set(sql, stmt);
+  }
+  return stmt;
+}
+
 // Rows as plain objects (node:sqlite gives null-prototype ones, which React
 // cannot hand to client components).
-export const all = <T>(sql: string, ...params: SQLInputValue[]) => db().prepare(sql).all(...params).map((row) => ({ ...row })) as T[];
+export const all = <T>(sql: string, ...params: SQLInputValue[]) => prepared(sql).all(...params).map((row) => ({ ...row })) as T[];
 export const one = <T>(sql: string, ...params: SQLInputValue[]) => {
-  const row = db().prepare(sql).get(...params);
+  const row = prepared(sql).get(...params);
   return (row ? { ...row } : undefined) as T | undefined;
 };
-export const run = (sql: string, ...params: SQLInputValue[]) => db().prepare(sql).run(...params);
+export const run = (sql: string, ...params: SQLInputValue[]) => prepared(sql).run(...params);
 let depth = 0;
 // Nested calls join the outer transaction.
 export function transaction<T>(fn: () => T): T {

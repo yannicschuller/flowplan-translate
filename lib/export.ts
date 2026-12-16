@@ -43,9 +43,19 @@ function candidates(c: Component) {
 
 // Accepted values that differ from the last synced repository state.
 export function pendingCount(repo: string) {
-  return componentsOf(repo)
-    .flatMap(candidates)
-    .filter((row) => row.status === "accepted" && row.repo_text !== row.text).length;
+  // Counted in SQL: loading every accepted row of a repository to count them
+  // took seconds on the overview.
+  return componentsOf(repo).reduce((sum, c) => {
+    const row = one<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM translations t JOIN strings s ON s.id=t.string_id
+         LEFT JOIN repo_values r ON r.string_id=t.string_id AND r.lang=t.lang
+       WHERE s.component_id=? AND s.removed=0 AND t.status='accepted' AND t.lang IN (SELECT value FROM json_each(?))
+         AND (r.text IS NULL OR r.text != t.text)`,
+      c.id,
+      JSON.stringify(c.targets),
+    )!;
+    return sum + Number(row.n);
+  }, 0);
 }
 
 export type OpenPull = { number: number; branch: string; base_sha: string };

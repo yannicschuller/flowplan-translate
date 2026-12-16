@@ -145,7 +145,8 @@ export async function syncRoute(request: Request) {
   return action(request, async (input) => {
     const repo = repoFrom(input);
     limit(`sync:${user.id}`, LIMITS.syncOrExport);
-    const state = await queueSync(repo);
+    // "Sync now" imports every component again, changed or not.
+    const state = await queueSync(repo, { force: true });
     return { data: { state }, param: ["synced", repo] };
   });
 }
