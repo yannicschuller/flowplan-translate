@@ -1,5 +1,5 @@
 // Every test file gets its own data directory and a known environment.
-import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after } from "node:test";
@@ -34,6 +34,21 @@ export function useTempData() {
     rmSync(dir, { recursive: true, force: true });
   });
   return dir;
+}
+
+// Every component lists every language now, so the paths for "a language this
+// component does not list" run against a copy of components.json where the
+// given components list fewer. Returns a function that puts the real file back.
+export function narrowTargets(componentIds: string[], targets: string[]) {
+  const original = process.env.TRANSLATE_COMPONENTS_FILE!;
+  const data = JSON.parse(readFileSync(original, "utf8")) as { components: { id: string; targets: string[] }[] };
+  for (const c of data.components) if (componentIds.includes(c.id)) c.targets = targets;
+  const file = join(process.env.TRANSLATE_DATA_DIR!, `components-${componentIds.join("-")}-${targets.join("-")}.json`);
+  writeFileSync(file, JSON.stringify(data));
+  process.env.TRANSLATE_COMPONENTS_FILE = file;
+  return () => {
+    process.env.TRANSLATE_COMPONENTS_FILE = original;
+  };
 }
 
 // The files of a component as a sync would read them, from a fixture checkout.

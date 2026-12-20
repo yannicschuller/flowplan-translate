@@ -10,14 +10,14 @@ Interface in German and English. The source language is English, German is shown
 | --- | --- | --- | --- |
 | `fr` | French | Français | every component |
 | `zh` | Simplified Chinese | 简体中文 | every component |
-| `ru` | Russian | Русский | the web app, the mobile app (every `flowplan-app-*` component, App Store `ru`, Google Play `ru-RU`) and the desktop app – not the website, for now |
-| `pl` | Polish | Polski | the web app, the mobile app (App Store `pl`, Google Play `pl-PL`) and the desktop app – not the website, for now |
-| `pt` | European Portuguese | Português | the web app (`locales/pt.json`, contributed in flowplan#566), the mobile app (App Store and Google Play `pt-PT`) and the desktop app – not the website, for now |
-| `zh-Hant` | Traditional Chinese (Taiwan terminology) | 繁體中文 | the web app only (`locales/zh-Hant.json`, flowplan#1057) – the mobile app, the desktop app and the website have no Traditional Chinese catalogue yet |
-| `es` | Spanish (neutral, Spain and Latin America) | Español | the web app (`locales/es.json`, flowplan#1244), the mobile app (App Store and Google Play `es-ES`) and the desktop app – not the website, for now |
-| `hi` | Hindi | हिन्दी | the web app (`locales/hi.json`), the mobile app (App Store `hi`, Google Play `hi-IN`) and the desktop app – not the website, for now |
+| `ru` | Russian | Русский | the web app, the mobile app (every `flowplan-app-*` component, App Store `ru`, Google Play `ru-RU`), the desktop app and the website |
+| `pl` | Polish | Polski | the web app, the mobile app (App Store `pl`, Google Play `pl-PL`), the desktop app and the website |
+| `pt` | European Portuguese | Português | the web app (`locales/pt.json`, contributed in flowplan#566), the mobile app (App Store and Google Play `pt-PT`), the desktop app and the website |
+| `zh-Hant` | Traditional Chinese (Taiwan terminology) | 繁體中文 | the web app (`locales/zh-Hant.json`, flowplan#1057), the mobile app (App Store `zh-Hant`, Google Play `zh-TW`), the desktop app and the website |
+| `es` | Spanish (neutral, Spain and Latin America) | Español | the web app (`locales/es.json`, flowplan#1244), the mobile app (App Store and Google Play `es-ES`), the desktop app and the website |
+| `hi` | Hindi | हिन्दी | the web app (`locales/hi.json`), the mobile app (App Store `hi`, Google Play `hi-IN`), the desktop app and the website |
 
-The languages the tool knows are `TARGET_LANGS` in [`lib/types.ts`](lib/types.ts) (with their names in `LANG_NAMES`); which of them a component offers is its `targets` list in `components.json`. A language a component does not list has no list or editor there (404), saving it is refused (404), and it does not count in that component's badges. To offer Russian, Polish, Portuguese, Spanish or Hindi for another component (today: the website's two), or Traditional Chinese for another component (today: every one but the web app), add `"ru"`, `"pl"`, `"pt"`, `"es"`, `"hi"` or `"zh-Hant"` to its `targets` and its file (or, for `txt-files`, its locale folder per group) – once the repository has that file with every key. While a listed target file is missing on main, every sync reports `file not found: …` for that component (to reviewers on the overview) and the other languages sync as usual.
+The languages the tool knows are `TARGET_LANGS` in [`lib/types.ts`](lib/types.ts) (with their names in `LANG_NAMES`); which of them a component offers is its `targets` list in `components.json`. A language a component does not list has no list or editor there (404), saving it is refused (404), and it does not count in that component's badges. Today every component lists every language. To offer a language for a new component, add it to that component's `targets` and its file (or, for `txt-files`, its locale folder per group) – once the repository has that file with every key. While a listed target file is missing on main, every sync reports `file not found: …` for that component (to reviewers on the overview) and the other languages sync as usual.
 
 ## How it works
 
@@ -107,7 +107,7 @@ Coverage badges for READMEs, rendered as SVG by the tool itself (no external ser
 | `<TRANSLATE_URL>/api/badge?component=flowplan-web&lang=zh` | one component |
 | `<TRANSLATE_URL>/api/badge?lang=fr` | everything |
 
-- `lang` is required (`fr`, `zh`, `ru`, `pl`, `pt`, `zh-Hant`, `es` or `hi`); without it the answer is 400. An unknown language, repository or component gives a grey "unknown" badge with status 404 – so does a language none of the chosen components translates (e.g. `repo=flowplan-website&lang=ru`). Only components that list the language count.
+- `lang` is required (`fr`, `zh`, `ru`, `pl`, `pt`, `zh-Hant`, `es` or `hi`); without it the answer is 400. An unknown language, repository or component gives a grey "unknown" badge with status 404 – so does a language none of the chosen components translates (none today, since every component lists every language). Only components that list the language count.
 - Coverage = current translations that are not outdated ÷ texts (not removed), as on the overview, from the state of the last sync. The message is the floored percentage ("97 %"), coloured like flowplan's README table: 100 % `#2ea44f`, from 90 % `#a3c51c`, from 50 % `#dfb317`, below `#e05d44`.
 - The label is the language's own name (Français, 简体中文, Русский, Polski, Português, 繁體中文, Español, हिन्दी); `&label=…` replaces it.
 - `&format=json` returns the [shields.io endpoint](https://shields.io/badges/endpoint-badge) format `{"schemaVersion":1,"label":…,"message":…,"color":…}` with `Access-Control-Allow-Origin: *`.

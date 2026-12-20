@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { BASE, importFixture, req, signIn, useTempData } from "./helpers";
+import { BASE, importFixture, narrowTargets, req, signIn, useTempData } from "./helpers";
 import { startGitHubMock } from "./github-mock";
 import { one, run } from "../lib/db";
 import { sha256 } from "../lib/secret";
@@ -69,18 +69,25 @@ test("Russian: saved where the component lists ru, refused elsewhere, unknown la
   const accepted = await save({ stringId: web, lang: "ru", text: " · записей: {0}" }, reviewer.cookie);
   assert.equal((await body(accepted)).outcome, "accepted");
   assert.equal(entryDetail(web, "ru")!.current!.text, " · записей: {0}");
-  // The app translates ru too; the website only fr and zh.
+  // The app and the website translate ru too.
   const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' LIMIT 1")!.id;
   assert.ok(entryDetail(appText, "ru"));
-  const app = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
-  assert.equal(entryDetail(app, "ru"), null);
-  for (const c of [cookie, reviewer.cookie]) {
-    const refused = await save({ stringId: app, lang: "ru", text: "Текст" }, c);
-    assert.equal(refused.status, 404);
-    assert.equal((await body(refused)).error, "not_found");
+  const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
+  assert.ok(entryDetail(site, "ru"));
+  // A component that does not list ru refuses it.
+  const restore = narrowTargets(["flowplan-website"], ["fr", "zh"]);
+  try {
+    assert.equal(entryDetail(site, "ru"), null);
+    for (const c of [cookie, reviewer.cookie]) {
+      const refused = await save({ stringId: site, lang: "ru", text: "Текст" }, c);
+      assert.equal(refused.status, 404);
+      assert.equal((await body(refused)).error, "not_found");
+    }
+    const confirm = await call(() => confirmRoute(req("/api/translations/confirm", { method: "POST", json: { stringId: site, lang: "ru" }, cookie })));
+    assert.equal(confirm.status, 404);
+  } finally {
+    restore();
   }
-  const confirm = await call(() => confirmRoute(req("/api/translations/confirm", { method: "POST", json: { stringId: app, lang: "ru" }, cookie })));
-  assert.equal(confirm.status, 404);
   assert.equal((await save({ stringId: web, lang: "uk", text: "x" })).status, 400);
   // The glossary takes Russian terms and the Russian note.
   const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "ru", term: "Inbox", translation: "Входящие", note: "", next: "/glossary?lang=ru" }, cookie: reviewer.cookie })));
@@ -104,25 +111,32 @@ test("Polish: saved where the component lists pl, refused elsewhere", async () =
   const accepted = await save({ stringId: web, lang: "pl", text: " · rekordy: {0}" }, reviewer.cookie);
   assert.equal((await body(accepted)).outcome, "accepted");
   assert.equal(entryDetail(web, "pl")!.current!.text, " · rekordy: {0}");
-  // The app translates pl too; the website only fr and zh.
+  // The app and the website translate pl too.
   const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' LIMIT 1")!.id;
   assert.ok(entryDetail(appText, "pl"));
-  const app = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
-  assert.equal(entryDetail(app, "pl"), null);
-  for (const c of [cookie, reviewer.cookie]) {
-    const refused = await save({ stringId: app, lang: "pl", text: "Tekst" }, c);
-    assert.equal(refused.status, 404);
-    assert.equal((await body(refused)).error, "not_found");
+  const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
+  assert.ok(entryDetail(site, "pl"));
+  // A component that does not list pl refuses it.
+  const restore = narrowTargets(["flowplan-website"], ["fr", "zh"]);
+  try {
+    assert.equal(entryDetail(site, "pl"), null);
+    for (const c of [cookie, reviewer.cookie]) {
+      const refused = await save({ stringId: site, lang: "pl", text: "Tekst" }, c);
+      assert.equal(refused.status, 404);
+      assert.equal((await body(refused)).error, "not_found");
+    }
+    const confirm = await call(() => confirmRoute(req("/api/translations/confirm", { method: "POST", json: { stringId: site, lang: "pl" }, cookie })));
+    assert.equal(confirm.status, 404);
+  } finally {
+    restore();
   }
-  const confirm = await call(() => confirmRoute(req("/api/translations/confirm", { method: "POST", json: { stringId: app, lang: "pl" }, cookie })));
-  assert.equal(confirm.status, 404);
   // The glossary takes Polish terms.
   const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "pl", term: "Inbox", translation: "Skrzynka odbiorcza", note: "", next: "/glossary?lang=pl" }, cookie: reviewer.cookie })));
   assert.equal(term.headers.get("location"), "/glossary?lang=pl&saved=1");
   assert.equal(glossary("pl").find((g) => g.term === "Inbox")!.translation, "Skrzynka odbiorcza");
 });
 
-test("Portuguese: saved for the web app and the app, refused for the website", async () => {
+test("Portuguese: saved for the web app, the app and the website, refused where a component does not list it", async () => {
   const { cookie } = signIn("helper-pt");
   const reviewer = signIn("yannicschuller");
   const save = (json: Record<string, unknown>, c = cookie) => call(() => saveRoute(req("/api/translations", { method: "POST", json, cookie: c })));
@@ -138,18 +152,24 @@ test("Portuguese: saved for the web app and the app, refused for the website", a
   // The app's system texts list pt: the repository's text counts as accepted.
   const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' AND key='android.share_label'")!.id;
   assert.equal(entryDetail(appText, "pt")!.current!.text, "Guardar no Flowplan");
-  // The website does not.
+  // The website lists pt too; a component that does not list it refuses it.
   const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
-  assert.equal(entryDetail(site, "pt"), null);
-  const refused = await save({ stringId: site, lang: "pt", text: "Texto" }, reviewer.cookie);
-  assert.equal(refused.status, 404);
+  assert.ok(entryDetail(site, "pt"));
+  const restore = narrowTargets(["flowplan-website"], ["fr", "zh"]);
+  try {
+    assert.equal(entryDetail(site, "pt"), null);
+    const refused = await save({ stringId: site, lang: "pt", text: "Texto" }, reviewer.cookie);
+    assert.equal(refused.status, 404);
+  } finally {
+    restore();
+  }
   // The glossary takes Portuguese terms.
   const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "pt", term: "Inbox", translation: "Caixa de entrada", note: "", next: "/glossary?lang=pt" }, cookie: reviewer.cookie })));
   assert.equal(term.headers.get("location"), "/glossary?lang=pt&saved=1");
   assert.equal(glossary("pt").find((g) => g.term === "Inbox")!.translation, "Caixa de entrada");
 });
 
-test("Spanish: saved for the web app and the app, refused for the website", async () => {
+test("Spanish: saved for the web app, the app and the website, refused where a component does not list it", async () => {
   const { cookie } = signIn("helper-es");
   const reviewer = signIn("yannicschuller");
   const save = (json: Record<string, unknown>, c = cookie) => call(() => saveRoute(req("/api/translations", { method: "POST", json, cookie: c })));
@@ -165,18 +185,24 @@ test("Spanish: saved for the web app and the app, refused for the website", asyn
   // The app's system texts list es: the repository's pre-translated text counts as accepted.
   const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' AND key='android.share_label'")!.id;
   assert.equal(entryDetail(appText, "es")!.current!.text, "Guardar en Flowplan");
-  // The website does not.
+  // The website lists es too; a component that does not list it refuses it.
   const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
-  assert.equal(entryDetail(site, "es"), null);
-  const refused = await save({ stringId: site, lang: "es", text: "Texto" }, reviewer.cookie);
-  assert.equal(refused.status, 404);
+  assert.ok(entryDetail(site, "es"));
+  const restore = narrowTargets(["flowplan-website"], ["fr", "zh"]);
+  try {
+    assert.equal(entryDetail(site, "es"), null);
+    const refused = await save({ stringId: site, lang: "es", text: "Texto" }, reviewer.cookie);
+    assert.equal(refused.status, 404);
+  } finally {
+    restore();
+  }
   // The glossary takes Spanish terms.
   const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "es", term: "Inbox", translation: "Bandeja de entrada", note: "", next: "/glossary?lang=es" }, cookie: reviewer.cookie })));
   assert.equal(term.headers.get("location"), "/glossary?lang=es&saved=1");
   assert.equal(glossary("es").find((g) => g.term === "Inbox")!.translation, "Bandeja de entrada");
 });
 
-test("Hindi: saved for the web app and the app, refused for the website", async () => {
+test("Hindi: saved for the web app, the app and the website, refused where a component does not list it", async () => {
   const { cookie } = signIn("helper-hi");
   const reviewer = signIn("yannicschuller");
   const save = (json: Record<string, unknown>, c = cookie) => call(() => saveRoute(req("/api/translations", { method: "POST", json, cookie: c })));
@@ -192,11 +218,17 @@ test("Hindi: saved for the web app and the app, refused for the website", async 
   // The app's system texts list hi: the repository's pre-translated text counts as accepted.
   const appText = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-app-system' AND key='android.share_label'")!.id;
   assert.equal(entryDetail(appText, "hi")!.current!.text, "Flowplan में सेव करें");
-  // The website does not.
+  // The website lists hi too; a component that does not list it refuses it.
   const site = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-website' LIMIT 1")!.id;
-  assert.equal(entryDetail(site, "hi"), null);
-  const refused = await save({ stringId: site, lang: "hi", text: "टेक्स्ट" }, reviewer.cookie);
-  assert.equal(refused.status, 404);
+  assert.ok(entryDetail(site, "hi"));
+  const restore = narrowTargets(["flowplan-website"], ["fr", "zh"]);
+  try {
+    assert.equal(entryDetail(site, "hi"), null);
+    const refused = await save({ stringId: site, lang: "hi", text: "टेक्स्ट" }, reviewer.cookie);
+    assert.equal(refused.status, 404);
+  } finally {
+    restore();
+  }
   // The glossary takes Hindi terms.
   const term = await call(() => glossaryRoute(req("/api/glossary", { method: "POST", form: { lang: "hi", term: "Inbox", translation: "इनबॉक्स", note: "", next: "/glossary?lang=hi" }, cookie: reviewer.cookie })));
   assert.equal(term.headers.get("location"), "/glossary?lang=hi&saved=1");

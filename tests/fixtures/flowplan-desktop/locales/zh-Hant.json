@@ -1,0 +1,10 @@
+{
+  "server.empty": "請輸入你的 Flowplan 實例地址。",
+  "server.httpsOnly": "只允許 HTTPS 地址（HTTP 僅限 localhost）。",
+  "server.unreachable": "無法連線到該地址（{0}）。請檢查拼字和網路連線。",
+  "server.redirects": "該地址會重新導向到 {0}。請改為輸入這個地址。",
+  "server.proxyAuth": "伺服器要求先登入（HTTP {0}），例如在其前面的代理伺服器或 VPN 上。請先在那裡登入，或詢問你的管理員。",
+  "server.status": "伺服器返回錯誤（HTTP {0}）。Flowplan 目前無法在該地址使用。",
+  "server.notFound": "在 {0} 未找到 Flowplan 實例。{1}",
+  "server.untrusted": "伺服器的憑證不受信任（{0}）。請將伺服器的憑證授權單位安裝到系統的憑證儲存中，或在新增時信任該憑證。"
+}

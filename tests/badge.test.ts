@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { importFixture, req, signIn, useTempData } from "./helpers";
+import { importFixture, narrowTargets, req, signIn, useTempData } from "./helpers";
 import { one } from "../lib/db";
 import { badgeColor, badgeMarkdown, coverage, percent, renderSvg, textWidth } from "../lib/badge";
 import { badgeRoute } from "../lib/routes";
@@ -92,8 +92,9 @@ for (const [lang, label, word] of [
   ["pt", "Português", "Espaço de trabalho"],
   ["es", "Español", "Espacio de trabajo"],
   ["hi", "हिन्दी", "वर्कस्पेस"],
+  ["zh-Hant", "繁體中文", "工作區"],
 ] as const)
-  test(`${label}: only components that translate ${lang} count (web app, app, desktop – not the website)`, async () => {
+  test(`${label}: only components that translate ${lang} count (every component lists it today)`, async () => {
     const web = coverage(["flowplan-web"], lang);
     assert.ok(web.total > 0);
     const component = await (await get(`component=flowplan-web&lang=${lang}&format=json`)).json();
@@ -103,17 +104,23 @@ for (const [lang, label, word] of [
     assert.match(await svg.text(), new RegExp(`<title>${label}: \\d+ % translated</title>`));
     // Everything = every component that lists the language; the app counts.
     const listing = components().filter((c) => c.targets.includes(lang)).map((c) => c.id);
-    assert.ok(listing.includes("flowplan-app-ui") && listing.includes("flowplan-desktop") && !listing.includes("flowplan-website"));
+    assert.ok(listing.includes("flowplan-app-ui") && listing.includes("flowplan-desktop") && listing.includes("flowplan-website"));
     const all = coverage(listing, lang);
     assert.equal((await (await get(`lang=${lang}&format=json`)).json()).message, `${percent(all.done, all.total)} %`);
     const app = await get(`repo=flowplan-app&lang=${lang}&format=json`);
     assert.equal(app.status, 200);
     assert.ok(coverage(["flowplan-app-system"], lang).total > 0);
-    // The website does not list the language: unknown.
-    for (const q of [`repo=flowplan-website&lang=${lang}`, `component=flowplan-website&lang=${lang}`]) {
-      const r = await get(`${q}&format=json`);
-      assert.equal(r.status, 404, q);
-      assert.equal((await r.json()).message, "unknown");
+    // The website lists the language (none of its texts imported here); a component that does not list it: unknown.
+    assert.equal((await (await get(`component=flowplan-website&lang=${lang}&format=json`)).json()).message, "no texts");
+    const restore = narrowTargets(["flowplan-website", "flowplan-website-demo"], ["fr", "zh"]);
+    try {
+      for (const q of [`repo=flowplan-website&lang=${lang}`, `component=flowplan-website&lang=${lang}`]) {
+        const r = await get(`${q}&format=json`);
+        assert.equal(r.status, 404, q);
+        assert.equal((await r.json()).message, "unknown");
+      }
+    } finally {
+      restore();
     }
     const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
     const id = one<{ id: number }>("SELECT id FROM strings WHERE component_id='flowplan-web' AND key='Workspace'")!.id;
