@@ -14,9 +14,9 @@ export type PlaceholderStyle = (typeof PLACEHOLDER_STYLES)[number];
 // Every language this tool can translate into: French, Simplified Chinese,
 // Russian, Polish, European Portuguese, Traditional Chinese, Spanish and
 // Hindi. Which of them a component offers is its `targets` list in
-// components.json (Russian, Polish, Portuguese, Spanish and Hindi: the web
-// app, the mobile app and the desktop app, not the website; Traditional
-// Chinese: only the web app so far, flowplan#1057; Spanish: flowplan#1244).
+// components.json (today every component lists all of them; Traditional
+// Chinese: flowplan#1057; Spanish: flowplan#1244; the website's languages:
+// flowplan-website#20).
 export const TARGET_LANGS = ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"] as const;
 export type TargetLang = (typeof TARGET_LANGS)[number];
 export const isTargetLang = (v: unknown): v is TargetLang => (TARGET_LANGS as readonly unknown[]).includes(v);

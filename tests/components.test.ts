@@ -10,7 +10,7 @@ import { glossary, languageNote } from "../lib/glossary";
 
 useTempData();
 
-test("components.json: every catalogue, valid, Russian, Polish, Portuguese, Spanish and Hindi for web app, app and desktop, Traditional Chinese for the web app", () => {
+test("components.json: every catalogue, valid, every language for web app, app, desktop and website", () => {
   const list = components();
   assert.deepEqual(list.map((c) => c.id), [
     "flowplan-web",
@@ -26,15 +26,17 @@ test("components.json: every catalogue, valid, Russian, Polish, Portuguese, Span
   ]);
   const web = list[0];
   assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"]);
-  for (const c of list.slice(1)) assert.deepEqual(c.targets, c.id.startsWith("flowplan-website") ? ["fr", "zh"] : ["fr", "zh", "ru", "pl", "pt", "es", "hi"], c.id);
+  for (const c of list.slice(1)) assert.deepEqual(c.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"], c.id);
   assert.equal((web.files as Record<string, string>).de, "locales/reference/de.json");
   assert.equal((web.files as Record<string, string>).ru, "locales/ru.json");
   assert.equal((web.files as Record<string, string>).pl, "locales/pl.json");
   assert.equal((web.files as Record<string, string>).pt, "locales/pt.json");
-  // Traditional Chinese (flowplan#1057): only the web app has its catalogue so far.
+  // Traditional Chinese (flowplan#1057): the web app, every app catalogue, the desktop app and the website.
   assert.equal((web.files as Record<string, string>)["zh-Hant"], "locales/zh-Hant.json");
-  assert.ok(!list.slice(1).some((c) => (c.targets as readonly string[]).includes("zh-Hant")));
-  // Spanish (flowplan#1244): web app, every app catalogue and the desktop app, not the website.
+  assert.equal((list.find((c) => c.id === "flowplan-app-system")!.files as Record<string, string>)["zh-Hant"], "locales/zh-Hant.json");
+  assert.equal((list.find((c) => c.id === "flowplan-app-ui")!.files as Record<string, string>)["zh-Hant"], "locales/ui/zh-Hant.json");
+  assert.equal((list.find((c) => c.id === "flowplan-desktop")!.files as Record<string, string>)["zh-Hant"], "locales/zh-Hant.json");
+  // Spanish (flowplan#1244): web app, every app catalogue and the desktop app.
   assert.equal((web.files as Record<string, string>).es, "locales/es.json");
   assert.equal((list.find((c) => c.id === "flowplan-app-system")!.files as Record<string, string>).es, "locales/es.json");
   assert.equal((list.find((c) => c.id === "flowplan-app-ui")!.files as Record<string, string>).es, "locales/ui/es.json");
@@ -63,12 +65,20 @@ test("components.json: every catalogue, valid, Russian, Polish, Portuguese, Span
   assert.equal(txtFiles(store, "pl").get("google-play/short_description"), "store/google-play/pl-PL/short_description.txt");
   assert.equal(txtFiles(store, "ru").get("app-store/subtitle"), "store/app-store/ru/subtitle.txt");
   assert.equal(txtFiles(store, "ru").get("google-play/full_description"), "store/google-play/ru-RU/full_description.txt");
+  // Traditional Chinese: zh-Hant in the App Store, zh-TW on Google Play.
+  assert.equal(txtFiles(store, "zh-Hant").get("app-store/name"), "store/app-store/zh-Hant/name.txt");
+  assert.equal(txtFiles(store, "zh-Hant").get("google-play/title"), "store/google-play/zh-TW/title.txt");
   assert.ok(![...txtFiles(store, "en").values()].some((p) => /release_notes|changelog|url|video/.test(p)), "no release notes, URLs or video");
   assert.deepEqual(store.limits["app-store/keywords"], { bytes: 100, keywords: true });
   const website = list.find((c) => c.id === "flowplan-website")!;
   assert.equal(website.repo, "yannicschuller/flowplan-website");
   assert.equal(website.format, "nested-json");
   assert.equal((website.files as Record<string, string>).zh, "locales/site/zh.json");
+  // The website in every language (flowplan-website#20): the site and the demo.
+  for (const lang of ["ru", "pl", "pt", "zh-Hant", "es", "hi"]) {
+    assert.equal((website.files as Record<string, string>)[lang], `locales/site/${lang}.json`);
+    assert.equal((list.find((c) => c.id === "flowplan-website-demo")!.files as Record<string, string>)[lang], `locales/demo/${lang}.json`);
+  }
   assert.throws(() => parseComponents('{"components":[{"id":"x","repo":"a/b","format":"po","targets":["fr"],"files":{}}]}'), /format/);
   assert.throws(() => parseComponents('{"components":[{"id":"x","repo":"a/b","format":"flat-json","targets":["de"],"files":{}}]}'), /targets/);
   assert.throws(() => parseComponents('{"components":[{"id":"x","repo":"a/b","format":"flat-json","targets":["ru","ru"],"files":{"en":"en.json","ru":"ru.json"}}]}'), /targets/);

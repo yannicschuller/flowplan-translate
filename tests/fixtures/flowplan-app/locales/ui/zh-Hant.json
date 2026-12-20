@@ -1,0 +1,16 @@
+{
+  "setupTitle": "歡迎使用 Flowplan",
+  "setupText": "連線到 app.flowplan.org，或輸入你自己的 Flowplan 實例的地址。",
+  "setupHint": "以後可以在應用程式設定的「帳號」中新增更多實例。在那裡切換，或按住應用程式圖示選擇「切換帳號」。",
+  "label": "實例地址",
+  "placeholder": "https://flowplan.your-company.com",
+  "connect": "連線",
+  "connecting": "正在連線…",
+  "unreachable": "{server} 沒有回應。請檢查地址和網路連線。",
+  "redirect": "{server} 重新導向到了 {detail}。請輸入該地址。",
+  "notFlowplan": "{server} 上沒有執行 Flowplan。",
+  "connectingTo": "正在連線到 {server}…",
+  "offlineServer": "{server} 暫時沒有回應。",
+  "offlineCopyAt": "此裝置上的離線副本，更新於{age}",
+  "tooManyProfiles": "最多 {count} 個帳號。"
+}

@@ -1,0 +1,12 @@
+{
+  "Add a task": "新增任務",
+  "Adds a task to a list or database in Flowplan.": "在 Flowplan 的清單或資料庫中新增任務。",
+  "What's the task?": "任務是什麼？",
+  "Due": "到期",
+  "List": "清單",
+  "Added to %@": "已新增到 %@",
+  "Added to %@, due %@": "已新增到 %@，%@ 到期",
+  "%d due today": "%d 項今天到期",
+  "%d overdue": "%d 項逾期",
+  "%@: %@": "%@：%@"
+}

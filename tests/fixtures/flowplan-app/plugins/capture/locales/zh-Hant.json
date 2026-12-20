@@ -1,0 +1,12 @@
+{
+  "heading": "儲存到 Flowplan",
+  "cancel": "取消",
+  "save": "儲存",
+  "close": "關閉",
+  "titleField": "標題（選填）",
+  "textField": "正文（選填）",
+  "saved": "已儲存到 {target}",
+  "failed": "未儲存：{error}",
+  "tooMany": "一次最多 {count} 個檔案。",
+  "tooLarge": "{name} 超過 {mb} MB。"
+}
