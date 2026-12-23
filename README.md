@@ -129,6 +129,10 @@ The overview has a "Badge for your README" disclosure per repository with the Ma
 - A strict Content Security Policy (`proxy.ts`): scripts only with the per-request nonce (`strict-dynamic`), styles only from the stylesheet or with the nonce, no inline scripts or style attributes, no framing.
 - `X-Forwarded-*` headers are not trusted for any security decision. `X-Forwarded-For` only feeds the hashed sign-in rate-limit key; links, redirects and the Origin check use `TRANSLATE_URL`.
 
+## Preview images
+
+The image messengers show for a shared link, one per language: `/share-image/de.png` and `/share-image/en.png`, drawn during the build (texts in `lib/site-share-image.ts`; raise its `?v=` with every change). `lib/share-image.tsx` and `assets/share/` (the fonts) are the same in every Flowplan site.
+
 ## Environment variables
 
 | Variable | Required | Meaning |
