@@ -853,6 +853,102 @@ details.badges[open] {
   overflow-wrap: normal;
   user-select: all;
 }
+/* Copying confirmed (flowplan#1844): a green fill runs through the button from
+   the left, a check mark is drawn and the label changes. Both labels lie on
+   top of each other, so the button keeps its width. */
+.copy-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.copy-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--ok) 26%, var(--card));
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s;
+}
+.copy-button[data-copied]::before {
+  opacity: 1;
+  transform: none;
+}
+.copy-button[data-copied] {
+  border-color: var(--ok);
+}
+/* The green edge, also where the button has no border of its own; a
+   keyboard focus ring stays as it is. */
+.copy-button[data-copied]:not(:focus-visible) {
+  outline: 1px solid var(--ok);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+.copy-button .copy-faces {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  margin: 0;
+  overflow: visible;
+  font: inherit;
+  color: inherit;
+}
+.copy-button :is(.copy-rest, .copy-done) {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  overflow: visible;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  transition:
+    opacity 0.16s,
+    transform 0.2s;
+}
+.copy-button .copy-done,
+.copy-button[data-copied] .copy-rest {
+  opacity: 0;
+}
+.copy-button .copy-done {
+  color: var(--text);
+  transform: translateY(7px);
+}
+.copy-button[data-copied] .copy-rest {
+  transform: translateY(-7px);
+}
+.copy-button[data-copied] .copy-done {
+  opacity: 1;
+  transform: none;
+}
+.copy-button .copy-done svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+.copy-button[data-copied] .copy-done svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.24s 0.06s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-button::before,
+  .copy-button :is(.copy-rest, .copy-done),
+  .copy-button .copy-done svg {
+    transition: none !important;
+  }
+}
 
 /* ---------- List ---------- */
 .toolbar {
