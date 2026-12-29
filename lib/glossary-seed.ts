@@ -4,8 +4,8 @@
 // Russian came later (migration 4, RU_TERMS below), Polish after it
 // (migration 5, PL_TERMS below), European Portuguese (migration 6,
 // PT_TERMS below), Traditional Chinese (migration 7, ZH_HANT_TERMS below),
-// Spanish (migration 8, ES_TERMS below), Hindi last (migration 10, HI_TERMS
-// below).
+// Spanish (migration 8, ES_TERMS below), Hindi (migration 10, HI_TERMS
+// below), Brazilian Portuguese last (migration 11, PT_BR_TERMS below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
   ["Database", "Datenbank", "Base de données", "数据库"],
@@ -253,6 +253,43 @@ export const LANGUAGE_NOTES_SEED_HI = [
     lang: "hi",
     note:
       "Standard Hindi in Devanagari, as Google's and Microsoft's Hindi interfaces write it: established English loanwords in Devanagari (डेटाबेस, टेम्पलेट, डैशबोर्ड, सेटिंग्स) rather than coined Sanskrit words, and no Latin-script Hindi (Hinglish). Polite address with «आप» everywhere (अपने बदलाव सेव करें, कोई व्यू चुनें), never «तुम» or «तू». The danda । ends a sentence instead of the full stop, but never inside numbers, versions, addresses or code (1.5, v2.0, flowplan.org stay as they are); ? and ! as in the source. Western digits (0–9), not Devanagari digits. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. «रिकॉर्ड: {0}»).",
+  },
+];
+
+// Brazilian Portuguese (migration 11): the core terms as
+// flowplan/locales/pt-BR.json renders them – the words Apple, Google and
+// Microsoft use in Brazil ("Banco de dados", "Registro", "Visual") instead of
+// the European ones above.
+const PT_BR_TERMS: Record<string, string> = {
+  Workspace: "Espaço de trabalho",
+  Database: "Banco de dados",
+  Whiteboard: "Quadro branco",
+  Journal: "Diário",
+  Page: "Página",
+  Block: "Bloco",
+  Template: "Modelo",
+  Record: "Registro",
+  Space: "Espaço",
+  Workflow: "Fluxo de trabalho",
+  Task: "Tarefa",
+  Inbox: "Caixa de entrada",
+  Dashboard: "Painel",
+  View: "Visualização",
+  Property: "Propriedade",
+  Look: "Visual",
+  Marketplace: "Marketplace",
+  Member: "Membro",
+  Calendar: "Calendário",
+  Tag: "Etiqueta",
+};
+
+export const GLOSSARY_SEED_PT_BR = TERMS.map(([term, de]) => ({ lang: "pt-BR", term, translation: PT_BR_TERMS[term], note: `Deutsch: ${de}` }));
+
+export const LANGUAGE_NOTES_SEED_PT_BR = [
+  {
+    lang: "pt-BR",
+    note:
+      "Brazilian Portuguese (pt-BR), not European: configurações (not definições), tela (not ecrã), arquivo (not ficheiro), link (not ligação), usuário (not utilizador), senha (not palavra-passe), salvar (not guardar), excluir (not eliminar), compartilhar (not partilhar), baixar (not transferir), celular (not telemóvel). Address with “você” and “seu/sua” (Salve suas alterações), never “tu”; ongoing actions in the gerund (Carregando…, not A carregar…). Platform terms as Apple, Google and Microsoft write them for Brazil (Tela de Início, Configurações rápidas, Atividades ao Vivo). Quotes “…” as in the catalogue. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. “Registros: {0}”).",
   },
 ];
 

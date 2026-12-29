@@ -10,7 +10,7 @@ import { glossary, languageNote } from "../lib/glossary";
 
 useTempData();
 
-test("components.json: every catalogue, valid, every language for web app, app, desktop and website", () => {
+test("components.json: every catalogue, valid, every language for web app, app, desktop and website (pt-BR where its files are)", () => {
   const list = components();
   assert.deepEqual(list.map((c) => c.id), [
     "flowplan-web",
@@ -25,8 +25,14 @@ test("components.json: every catalogue, valid, every language for web app, app, 
     "flowplan-website-demo",
   ]);
   const web = list[0];
-  assert.deepEqual(web.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"]);
-  for (const c of list.slice(1)) assert.deepEqual(c.targets, ["fr", "zh", "ru", "pl", "pt", "zh-Hant", "es", "hi"], c.id);
+  // Brazilian Portuguese: not in the store listing and on the website (no files there).
+  const noPtBr = ["flowplan-app-store", "flowplan-website", "flowplan-website-demo"];
+  for (const c of list) {
+    assert.deepEqual(c.targets, ["fr", "zh", "ru", "pl", "pt", ...(noPtBr.includes(c.id) ? [] : ["pt-BR"]), "zh-Hant", "es", "hi"], c.id);
+    // Its file lies beside the European one.
+    if (!noPtBr.includes(c.id)) assert.equal((c.files as Record<string, string>)["pt-BR"], (c.files as Record<string, string>).pt.replace(/pt\.json$/, "pt-BR.json"), c.id);
+  }
+  assert.equal((web.files as Record<string, string>)["pt-BR"], "locales/pt-BR.json");
   assert.equal((web.files as Record<string, string>).de, "locales/reference/de.json");
   assert.equal((web.files as Record<string, string>).ru, "locales/ru.json");
   assert.equal((web.files as Record<string, string>).pl, "locales/pl.json");
@@ -241,6 +247,32 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal(hiDbTerm("Tag"), "टैग");
   assert.equal((hiDb.prepare("SELECT note FROM language_notes WHERE lang='hi'").get() as { note: string }).note, "Reviewer note");
   assert.equal((hiDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 10);
   hiDb.close();
+  // Brazilian Portuguese (migration 11): every core term in Brazil's words, "você" as the note.
+  const br = glossary("pt-BR");
+  assert.deepEqual(br.map((g) => g.term).sort(), glossary("fr").map((g) => g.term).sort());
+  const brTerm = (t: string) => br.find((g) => g.term === t)!.translation;
+  assert.equal(brTerm("Database"), "Banco de dados");
+  assert.equal(brTerm("Record"), "Registro");
+  assert.equal(brTerm("View"), "Visualização");
+  assert.equal(brTerm("Look"), "Visual");
+  assert.ok(br.every((g) => g.translation && /^Deutsch: /.test(g.note)));
+  assert.match(languageNote("pt-BR"), /Brazilian Portuguese \(pt-BR\).*configurações.*“você”.*gerund/);
+  // The European terms stay beside it.
+  assert.equal(glossary("pt").find((g) => g.term === "Record")!.translation, "Registo");
+  // Migration 11 on a database from before it, where a reviewer already added a term and a note.
+  const brDb = new DatabaseSync(":memory:");
+  migrate(brDb);
+  brDb.prepare("UPDATE glossary SET translation=? WHERE lang='pt-BR' AND term='Look'").run("Aparência");
+  brDb.prepare("DELETE FROM glossary WHERE lang='pt-BR' AND term='Tag'").run();
+  brDb.prepare("UPDATE language_notes SET note=? WHERE lang='pt-BR'").run("Reviewer note");
+  brDb.prepare("UPDATE schema_version SET version=10").run();
+  migrate(brDb);
+  const brDbTerm = (t: string) => (brDb.prepare("SELECT translation FROM glossary WHERE lang='pt-BR' AND term=?").get(t) as { translation: string }).translation;
+  assert.equal(brDbTerm("Look"), "Aparência");
+  assert.equal(brDbTerm("Tag"), "Etiqueta");
+  assert.equal((brDb.prepare("SELECT note FROM language_notes WHERE lang='pt-BR'").get() as { note: string }).note, "Reviewer note");
+  assert.equal((brDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
+  assert.equal(SCHEMA_VERSION, 11);
+  brDb.close();
 });

@@ -10,6 +10,7 @@ import {
   GLOSSARY_SEED_HI,
   GLOSSARY_SEED_PL,
   GLOSSARY_SEED_PT,
+  GLOSSARY_SEED_PT_BR,
   GLOSSARY_SEED_RU,
   GLOSSARY_SEED_ZH_HANT,
   LANGUAGE_NOTES_SEED,
@@ -17,6 +18,7 @@ import {
   LANGUAGE_NOTES_SEED_HI,
   LANGUAGE_NOTES_SEED_PL,
   LANGUAGE_NOTES_SEED_PT,
+  LANGUAGE_NOTES_SEED_PT_BR,
   LANGUAGE_NOTES_SEED_RU,
   LANGUAGE_NOTES_SEED_ZH_HANT,
 } from "./glossary-seed";
@@ -167,6 +169,8 @@ const MIGRATIONS: string[] = [
    );`,
   // 10: Hindi (hi) – its core glossary terms and its language note
   seedSql(GLOSSARY_SEED_HI, LANGUAGE_NOTES_SEED_HI),
+  // 11: Brazilian Portuguese (pt-BR) – its core glossary terms and its language note
+  seedSql(GLOSSARY_SEED_PT_BR, LANGUAGE_NOTES_SEED_PT_BR),
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

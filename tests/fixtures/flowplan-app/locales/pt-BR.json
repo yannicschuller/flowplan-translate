@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Flowplan",
+    "NSCameraUsageDescription": "O Flowplan usa a câmera quando você tira uma foto para uma página ou um quadro branco, ou digitaliza um documento.",
+    "NSMicrophoneUsageDescription": "O Flowplan usa o microfone quando você grava uma nota de voz ou um vídeo para uma página.",
+    "NSPhotoLibraryUsageDescription": "O Flowplan abre suas fotos quando você escolhe imagens para adicionar a uma página.",
+    "NSPhotoLibraryAddUsageDescription": "O Flowplan salva imagens nas suas fotos quando você pede.",
+    "NSFaceIDUsageDescription": "O Flowplan usa o Face ID para desbloquear o app quando o bloqueio do app está ativado e para confirmar aprovações de fluxos de trabalho.",
+    "NSSpeechRecognitionUsageDescription": "O Flowplan converte suas notas de voz em texto neste dispositivo.",
+    "NSLocalNetworkUsageDescription": "O Flowplan se conecta à sua instância do Flowplan quando ela funciona na sua rede local."
+  },
+  "android": {
+    "share_label": "Salvar no Flowplan",
+    "restriction_server_title": "Instância do Flowplan",
+    "restriction_server_description": "Endereço sugerido na primeira abertura, por ex. https://flowplan.example.com"
+  }
+}

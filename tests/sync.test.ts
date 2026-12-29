@@ -52,6 +52,10 @@ test("a missing reference or target file is reported cleanly, a missing source f
   // And for locales/hi.json until flowplan's main has it.
   const noHi = importFixture(WEB, "flowplan", { "locales/hi.json": null });
   assert.deepEqual(noHi.errors.map((e) => e.message), ["file not found: locales/hi.json"]);
+  // And for locales/pt-BR.json until flowplan's main has it: every text open.
+  const noPtBr = importFixture(WEB, "flowplan", { "locales/pt-BR.json": null });
+  assert.deepEqual(noPtBr.errors.map((e) => e.message), ["file not found: locales/pt-BR.json"]);
+  assert.equal(counts(WEB, "pt-BR").missing, counts(WEB, "pt-BR").total);
   assert.equal(counts(WEB, "ru").done, Object.values(JSON.parse(read("locales/ru.json"))).filter(Boolean).length);
   assert.equal(counts(WEB, "fr").done, Object.values(JSON.parse(read("locales/fr.json"))).filter(Boolean).length);
   const before = one<{ n: number }>("SELECT COUNT(*) AS n FROM strings WHERE component_id=? AND removed=0", WEB)!.n;

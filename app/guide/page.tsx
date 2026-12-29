@@ -5,7 +5,7 @@ import { PlaceholderText } from "@/components/placeholder-text";
 import type { PlaceholderStyle } from "@/lib/types";
 
 // The rules for translators, for every language here (French, Simplified
-// Chinese, Russian, Polish and European Portuguese) and per language. Static
+// Chinese, Russian, Polish, both Portuguese and more) and per language. Static
 // text, no data.
 export const dynamic = "force-dynamic";
 
@@ -278,7 +278,7 @@ export default async function Guide() {
 
         <section className="card stack" aria-labelledby="g-pt">
           <h2 id="g-pt">
-            <span lang="pt-PT">Português</span> <span className="muted">· {t("Portugiesisch (Portugal)", "Portuguese (Portugal)")}</span>
+            <span lang="pt-PT">Português (Portugal)</span> <span className="muted">· {t("Portugiesisch (Portugal)", "Portuguese (Portugal)")}</span>
           </h2>
           <ul>
             <li>
@@ -310,6 +310,44 @@ export default async function Guide() {
                 "Use the platforms' official terms for Portugal (e.g. “Definições” for Settings, “ecrã principal” for Home Screen) and Flowplan's ",
               )}
               <Link href="/glossary?lang=pt">{t("Glossar", "glossary")}</Link>.
+            </li>
+          </ul>
+        </section>
+
+        <section className="card stack" aria-labelledby="g-pt-br">
+          <h2 id="g-pt-br">
+            <span lang="pt-BR">Português (Brasil)</span> <span className="muted">· {t("Portugiesisch (Brasilien)", "Portuguese (Brazil)")}</span>
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Brasilianisches Portugiesisch (pt-BR), nicht europäisches: „configurações“, „tela“, „arquivo“, „usuário“, „senha“, „salvar“, „compartilhar“ – nicht „definições“, „ecrã“, „ficheiro“, „utilizador“, „palavra-passe“, „guardar“, „partilhar“.",
+                "Brazilian Portuguese (pt-BR), not European: “configurações”, “tela”, “arquivo”, “usuário”, “senha”, “salvar”, “compartilhar” – not “definições”, “ecrã”, “ficheiro”, “utilizador”, “palavra-passe”, “guardar”, “partilhar”.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Anrede mit „você“ und „seu/sua“ („Salve suas alterações“), nie „tu“. Laufendes im Gerundium: „Carregando…“, nicht „A carregar…“.",
+                "Address with “você” and “seu/sua” (“Salve suas alterações”), never “tu”. Ongoing actions in the gerund: “Carregando…”, not “A carregar…”.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Anführungszeichen “ ” wie im Katalog. Der Code hat keine Pluralregeln: Bei Zahlen wähle eine Form, die auch zu 1 passt.",
+                "Quotes “ ” as in the catalogue. The code has no plural rules: with numbers, pick a form that also fits 1.",
+              )}
+              <dl className="guide-example">
+                <Example label={t("Englisch", "English")} text=" · {0} records" lang="en" />
+                <Example label="✓" text=" · registros: {0}" lang="pt-BR" />
+                <Example label="✗" text=" · {0} registros" lang="pt-BR" bad />
+              </dl>
+            </li>
+            <li>
+              {t(
+                "Verwende die offiziellen Begriffe der Plattformen für Brasilien (z. B. „Configurações“ für Settings, „Tela de Início“ für Home Screen) und Flowplans ",
+                "Use the platforms' official terms for Brazil (e.g. “Configurações” for Settings, “Tela de Início” for Home Screen) and Flowplan's ",
+              )}
+              <Link href="/glossary?lang=pt-BR">{t("Glossar", "glossary")}</Link>.
             </li>
           </ul>
         </section>
