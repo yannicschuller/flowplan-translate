@@ -1,0 +1,10 @@
+{
+  "server.empty": "Digite o endereço da sua instância do Flowplan.",
+  "server.httpsOnly": "Só são permitidos endereços HTTPS (HTTP apenas para localhost).",
+  "server.unreachable": "Não é possível acessar o endereço ({0}). Verifique a ortografia e a sua conexão.",
+  "server.redirects": "O endereço redireciona para {0}. Digite esse endereço.",
+  "server.proxyAuth": "O servidor pede que você entre primeiro (HTTP {0}), por exemplo em um proxy ou VPN à frente dele. Entre lá ou fale com o seu administrador.",
+  "server.status": "O servidor responde com um erro (HTTP {0}). O Flowplan não está disponível lá no momento.",
+  "server.notFound": "Nenhuma instância do Flowplan foi encontrada em {0} ({1})",
+  "server.untrusted": "O certificado do servidor não é confiável ({0}). Instale a autoridade de certificação do seu servidor no repositório de certificados do sistema ou confie no certificado ao adicionar o servidor."
+}

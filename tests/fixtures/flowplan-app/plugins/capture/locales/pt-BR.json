@@ -1,0 +1,12 @@
+{
+  "heading": "Salvar no Flowplan",
+  "cancel": "Cancelar",
+  "save": "Salvar",
+  "close": "Fechar",
+  "titleField": "Título (opcional)",
+  "textField": "Texto (opcional)",
+  "saved": "Salvo em {target}",
+  "failed": "Não salvo: {error}",
+  "tooMany": "No máximo {count} arquivos por vez.",
+  "tooLarge": "{name} tem mais de {mb} MB."
+}

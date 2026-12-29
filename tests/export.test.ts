@@ -289,6 +289,42 @@ test("Traditional Chinese: an accepted zh-Hant text is written to locales/zh-Han
   assert.match(repo.pulls.get(pr.number)!.body, /\| zh-Hant \| 2 \|/);
 });
 
+test("Brazilian Portuguese before locales/pt-BR.json is on main: nothing lost, the rest exported; written once the file is there", async () => {
+  const reviewer = { ...signIn("yannicschuller").user, role: "reviewer" as const };
+  const repo = gh.repos.get(REPO)!;
+  const path = "locales/pt-BR.json";
+  const merge = () => {
+    for (const pull of repo.pulls.values())
+      if (pull.state === "open") {
+        gh.commitFiles(REPO, "main", Object.fromEntries(repo.commits.get(repo.branches.get(pull.head)!)!.files), "merge");
+        Object.assign(pull, { state: "closed", merged: true });
+      }
+  };
+  merge();
+  const catalogue = gh.fileAt(REPO, "main", path)!;
+  repo.commits.get(gh.commitFiles(REPO, "main", {}, "without pt-BR"))!.files.delete(path);
+  const state = await syncRepo(REPO, { force: true });
+  assert.deepEqual(state.errors.map((e) => e.message), [`file not found: ${path}`]);
+  // Translating works already; only the export waits for the file.
+  saveTranslation(reviewer, id("Database"), "pt-BR", "Banco de dados");
+  await assert.rejects(createPullRequest(reviewer, REPO), (e: HttpError) => e.code === "nothing_to_export");
+  saveTranslation(reviewer, id("Page"), "es", "Página");
+  const first = await createPullRequest(reviewer, REPO);
+  assert.deepEqual(first.files, ["locales/es.json"]);
+  assert.deepEqual(first.skipped.filter((s) => s.lang === "pt-BR").map((s) => [s.lang, s.key, s.reason]), [["pt-BR", "Database", `file not found: ${path}`]]);
+  merge();
+  // The file arrives: the tool's value is kept and goes into the next pull request.
+  gh.commitFiles(REPO, "main", { [path]: catalogue });
+  assert.deepEqual((await syncRepo(REPO)).errors, []);
+  assert.equal(entryDetail(id("Database"), "pt-BR")!.current!.text, "Banco de dados");
+  const portuguese = gh.fileAt(REPO, "main", "locales/pt.json")!;
+  const second = await createPullRequest(reviewer, REPO);
+  assert.deepEqual(second.files, [path]);
+  const head = repo.pulls.get(second.number)!.head;
+  assert.equal(JSON.parse(gh.fileAt(REPO, head, path)!).Database, "Banco de dados");
+  assert.equal(gh.fileAt(REPO, head, "locales/pt.json"), portuguese, "European Portuguese untouched");
+});
+
 test("a repository without the App's installation: a readable sync error, other repositories still sync", async () => {
   const desktop = await syncRepo("yannicschuller/flowplan-desktop");
   assert.deepEqual(desktop.errors.map((e) => [e.code, e.message]), [["app_not_installed", "The GitHub App is not installed on yannicschuller/flowplan-desktop."]]);

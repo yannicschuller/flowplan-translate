@@ -13,9 +13,11 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
-        "hi"
+        "hi",
+        "ko"
       ],
       "files": {
         "en": "locales/en.json",
@@ -25,9 +27,11 @@
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
         "pt": "locales/pt.json",
+        "pt-BR": "locales/pt-BR.json",
         "zh-Hant": "locales/zh-Hant.json",
         "es": "locales/es.json",
-        "hi": "locales/hi.json"
+        "hi": "locales/hi.json",
+        "ko": "locales/ko.json"
       },
       "placeholders": [
         "index"
@@ -46,6 +50,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -58,6 +63,7 @@
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
         "pt": "locales/pt.json",
+        "pt-BR": "locales/pt-BR.json",
         "zh-Hant": "locales/zh-Hant.json",
         "es": "locales/es.json",
         "hi": "locales/hi.json"
@@ -80,6 +86,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -92,6 +99,7 @@
         "ru": "locales/ui/ru.json",
         "pl": "locales/ui/pl.json",
         "pt": "locales/ui/pt.json",
+        "pt-BR": "locales/ui/pt-BR.json",
         "zh-Hant": "locales/ui/zh-Hant.json",
         "es": "locales/ui/es.json",
         "hi": "locales/ui/hi.json"
@@ -116,6 +124,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -128,6 +137,7 @@
         "ru": "plugins/capture/locales/ru.json",
         "pl": "plugins/capture/locales/pl.json",
         "pt": "plugins/capture/locales/pt.json",
+        "pt-BR": "plugins/capture/locales/pt-BR.json",
         "zh-Hant": "plugins/capture/locales/zh-Hant.json",
         "es": "plugins/capture/locales/es.json",
         "hi": "plugins/capture/locales/hi.json"
@@ -152,6 +162,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -164,6 +175,7 @@
         "ru": "plugins/intents/locales/ru.json",
         "pl": "plugins/intents/locales/pl.json",
         "pt": "plugins/intents/locales/pt.json",
+        "pt-BR": "plugins/intents/locales/pt-BR.json",
         "zh-Hant": "plugins/intents/locales/zh-Hant.json",
         "es": "plugins/intents/locales/es.json",
         "hi": "plugins/intents/locales/hi.json"
@@ -188,6 +200,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -200,6 +213,7 @@
         "ru": "plugins/widget-suite/locales/ru.json",
         "pl": "plugins/widget-suite/locales/pl.json",
         "pt": "plugins/widget-suite/locales/pt.json",
+        "pt-BR": "plugins/widget-suite/locales/pt-BR.json",
         "zh-Hant": "plugins/widget-suite/locales/zh-Hant.json",
         "es": "plugins/widget-suite/locales/es.json",
         "hi": "plugins/widget-suite/locales/hi.json"
@@ -318,6 +332,7 @@
         "ru",
         "pl",
         "pt",
+        "pt-BR",
         "zh-Hant",
         "es",
         "hi"
@@ -330,6 +345,7 @@
         "ru": "locales/ru.json",
         "pl": "locales/pl.json",
         "pt": "locales/pt.json",
+        "pt-BR": "locales/pt-BR.json",
         "zh-Hant": "locales/zh-Hant.json",
         "es": "locales/es.json",
         "hi": "locales/hi.json"
