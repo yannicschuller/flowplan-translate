@@ -352,6 +352,41 @@ export default async function Guide() {
           </ul>
         </section>
 
+        <section className="card stack" aria-labelledby="g-ko">
+          <h2 id="g-ko">
+            <span lang="ko">한국어</span> <span className="muted">· {t("Koreanisch", "Korean")}</span>
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Knöpfe, Menüeinträge und Überschriften als Nomen ohne Endung („저장“, „페이지 만들기“). Meldungen im 합니다체 („저장했습니다.“), Anleitungen mit -세요, Fragen mit -할까요?",
+                "Buttons, menu entries and headings as nouns without an ending (“저장”, “페이지 만들기”). Messages in 합니다체 (“저장했습니다.”), instructions with -세요, questions with -할까요?",
+              )}
+            </li>
+            <li>
+              {t(
+                "Kein „당신“ oder „귀하“: Lass das Subjekt weg. „Dein …“ entfällt oder wird zu „내“.",
+                "No “당신” or “귀하”: leave the subject out. “Your …” is dropped or becomes “내”.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Nach einem Platzhalter ist der letzte Laut unbekannt: Formuliere ohne Partikel oder schreibe beide („을(를)“, „이(가)“). Zahlen mit Zählwort.",
+                "After a placeholder the last sound is unknown: word it without a particle or write both (“을(를)”, “이(가)”). Numbers with a counter.",
+              )}
+              <dl className="guide-example">
+                <Example label={t("Englisch", "English")} text="{0} pages" lang="en" />
+                <Example label="✓" text="페이지 {0}개" lang="ko" />
+                <Example label="✗" text="{0} 페이지들" lang="ko" bad />
+              </dl>
+            </li>
+            <li>
+              {t("Verwende Flowplans ", "Use Flowplan's ")}
+              <Link href="/glossary?lang=ko">{t("Glossar", "glossary")}</Link>.
+            </li>
+          </ul>
+        </section>
+
         <section className="card stack" aria-labelledby="g-es">
           <h2 id="g-es">
             <span lang="es">Español</span> <span className="muted">· {t("Spanisch", "Spanish")}</span>

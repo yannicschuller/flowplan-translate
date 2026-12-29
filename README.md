@@ -17,8 +17,9 @@ Interface in German and English. The source language is English, German is shown
 | `zh-Hant` | Traditional Chinese (Taiwan terminology) | 繁體中文 | the web app (`locales/zh-Hant.json`, flowplan#1057), the mobile app (App Store `zh-Hant`, Google Play `zh-TW`), the desktop app and the website |
 | `es` | Spanish (neutral, Spain and Latin America) | Español | the web app (`locales/es.json`, flowplan#1244), the mobile app (App Store and Google Play `es-ES`), the desktop app and the website |
 | `hi` | Hindi | हिन्दी | the web app (`locales/hi.json`), the mobile app (App Store `hi`, Google Play `hi-IN`), the desktop app and the website |
+| `ko` | Korean | 한국어 | the web app (`locales/ko.json`, flowplan#1919) |
 
-The languages the tool knows are `TARGET_LANGS` in [`lib/types.ts`](lib/types.ts) (with their names in `LANG_NAMES`); which of them a component offers is its `targets` list in `components.json`. A language a component does not list has no list or editor there (404), saving it is refused (404), and it does not count in that component's badges. Today every component lists every language, except `pt-BR`: the store listing and the website have no files for it. To offer a language for a new component, add it to that component's `targets` and its file (or, for `txt-files`, its locale folder per group) – once the repository has that file with every key. While a listed target file is missing on main, every sync reports `file not found: …` for that component (to reviewers on the overview) and the other languages sync as usual.
+The languages the tool knows are `TARGET_LANGS` in [`lib/types.ts`](lib/types.ts) (with their names in `LANG_NAMES`); which of them a component offers is its `targets` list in `components.json`. A language a component does not list has no list or editor there (404), saving it is refused (404), and it does not count in that component's badges. Today every component lists every language, except `ko` (the web app only) and `pt-BR`: the store listing and the website have no files for it. To offer a language for a new component, add it to that component's `targets` and its file (or, for `txt-files`, its locale folder per group) – once the repository has that file with every key. While a listed target file is missing on main, every sync reports `file not found: …` for that component (to reviewers on the overview) and the other languages sync as usual.
 
 ## How it works
 
@@ -31,7 +32,7 @@ The languages the tool knows are `TARGET_LANGS` in [`lib/types.ts`](lib/types.ts
 | `id`, `title` | Identifier (URL) and display name. |
 | `repo`, `branch` | GitHub repository (`owner/name`) and its main branch (default `main`). |
 | `format` | `flat-json`, `nested-json` or `txt-files` (see below). |
-| `source`, `reference`, `targets` | Source language (`en`), German reference (`de`, optional file), target languages (any of `fr`, `zh`, `ru`, `pl`, `pt`, `pt-BR`, `zh-Hant`, `es`, `hi`, each once). |
+| `source`, `reference`, `targets` | Source language (`en`), German reference (`de`, optional file), target languages (any of `fr`, `zh`, `ru`, `pl`, `pt`, `pt-BR`, `zh-Hant`, `es`, `hi`, `ko`, each once). |
 | `files` | JSON formats: language → file path. `txt-files`: groups of `{ key, path, locales, fields }`, where `{field}` and `{locale}` are filled in (e.g. `zh` → `zh-Hans` in the App Store, `zh-CN` on Google Play). |
 | `context` | Optional `{ "key": "comment" }` file with notes for translators. |
 | `placeholders` | Placeholder styles to check: `index` (`{0}`), `brace` (`{0}`, `{name}`), `printf` (`%@ %d %s %1$s %2$@`), `dollar` (`${applicationName}`). |
@@ -108,9 +109,9 @@ Coverage badges for READMEs, rendered as SVG by the tool itself (no external ser
 | `<TRANSLATE_URL>/api/badge?component=flowplan-web&lang=zh` | one component |
 | `<TRANSLATE_URL>/api/badge?lang=fr` | everything |
 
-- `lang` is required (`fr`, `zh`, `ru`, `pl`, `pt`, `pt-BR`, `zh-Hant`, `es` or `hi`); without it the answer is 400. An unknown language, repository or component gives a grey "unknown" badge with status 404 – so does a language none of the chosen components translates (today only `pt-BR` for the store listing and the website). Only components that list the language count.
+- `lang` is required (`fr`, `zh`, `ru`, `pl`, `pt`, `pt-BR`, `zh-Hant`, `es`, `hi` or `ko`); without it the answer is 400. An unknown language, repository or component gives a grey "unknown" badge with status 404 – so does a language none of the chosen components translates (today `pt-BR` for the store listing and the website, `ko` outside the web app). Only components that list the language count.
 - Coverage = current translations that are not outdated ÷ texts (not removed), as on the overview, from the state of the last sync. The message is the floored percentage ("97 %"), coloured like flowplan's README table: 100 % `#2ea44f`, from 90 % `#a3c51c`, from 50 % `#dfb317`, below `#e05d44`.
-- The label is the language's own name (Français, 简体中文, Русский, Polski, Português (Portugal), Português (Brasil), 繁體中文, Español, हिन्दी); `&label=…` replaces it.
+- The label is the language's own name (Français, 简体中文, Русский, Polski, Português (Portugal), Português (Brasil), 繁體中文, Español, हिन्दी, 한국어); `&label=…` replaces it.
 - `&format=json` returns the [shields.io endpoint](https://shields.io/badges/endpoint-badge) format `{"schemaVersion":1,"label":…,"message":…,"color":…}` with `Access-Control-Allow-Origin: *`.
 - Cached for 10 minutes (`Cache-Control: public, max-age=600`). The endpoint never reads or sets cookies.
 

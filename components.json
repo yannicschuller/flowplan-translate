@@ -16,7 +16,8 @@
         "pt-BR",
         "zh-Hant",
         "es",
-        "hi"
+        "hi",
+        "ko"
       ],
       "files": {
         "en": "locales/en.json",
@@ -29,7 +30,8 @@
         "pt-BR": "locales/pt-BR.json",
         "zh-Hant": "locales/zh-Hant.json",
         "es": "locales/es.json",
-        "hi": "locales/hi.json"
+        "hi": "locales/hi.json",
+        "ko": "locales/ko.json"
       },
       "placeholders": [
         "index"

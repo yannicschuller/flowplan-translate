@@ -25,10 +25,10 @@ test("components.json: every catalogue, valid, every language for web app, app, 
     "flowplan-website-demo",
   ]);
   const web = list[0];
-  // Brazilian Portuguese: not in the store listing and on the website (no files there).
+  // Korean: the web app only (flowplan#1919). Brazilian Portuguese: not in the store listing and on the website (no files there).
   const noPtBr = ["flowplan-app-store", "flowplan-website", "flowplan-website-demo"];
   for (const c of list) {
-    assert.deepEqual(c.targets, ["fr", "zh", "ru", "pl", "pt", ...(noPtBr.includes(c.id) ? [] : ["pt-BR"]), "zh-Hant", "es", "hi"], c.id);
+    assert.deepEqual(c.targets, ["fr", "zh", "ru", "pl", "pt", ...(noPtBr.includes(c.id) ? [] : ["pt-BR"]), "zh-Hant", "es", "hi", ...(c === web ? ["ko"] : [])], c.id);
     // Its file lies beside the European one.
     if (!noPtBr.includes(c.id)) assert.equal((c.files as Record<string, string>)["pt-BR"], (c.files as Record<string, string>).pt.replace(/pt\.json$/, "pt-BR.json"), c.id);
   }
@@ -273,6 +273,20 @@ test("database: versioned migrations, components upserted, glossary seeded from 
   assert.equal(brDbTerm("Tag"), "Etiqueta");
   assert.equal((brDb.prepare("SELECT note FROM language_notes WHERE lang='pt-BR'").get() as { note: string }).note, "Reviewer note");
   assert.equal((brDb.prepare("SELECT version FROM schema_version").get() as { version: number }).version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 11);
   brDb.close();
+  // Korean (migration 12, flowplan#1919): every core term, on a database from before it as well.
+  const ko = glossary("ko");
+  assert.deepEqual(ko.map((g) => g.term).sort(), glossary("fr").map((g) => g.term).sort());
+  assert.ok(ko.every((g) => g.translation && /^Deutsch: /.test(g.note)));
+  assert.equal(ko.find((g) => g.term === "Record")!.translation, "레코드");
+  assert.match(languageNote("ko"), /합니다체.*을\(를\)/);
+  const koDb = new DatabaseSync(":memory:");
+  migrate(koDb);
+  koDb.prepare("DELETE FROM glossary WHERE lang='ko'").run();
+  koDb.prepare("DELETE FROM language_notes WHERE lang='ko'").run();
+  koDb.prepare("UPDATE schema_version SET version=11").run();
+  migrate(koDb);
+  assert.equal((koDb.prepare("SELECT COUNT(*) AS n FROM glossary WHERE lang='ko'").get() as { n: number }).n, ko.length);
+  assert.equal(SCHEMA_VERSION, 12);
+  koDb.close();
 });

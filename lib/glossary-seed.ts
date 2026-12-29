@@ -5,7 +5,8 @@
 // (migration 5, PL_TERMS below), European Portuguese (migration 6,
 // PT_TERMS below), Traditional Chinese (migration 7, ZH_HANT_TERMS below),
 // Spanish (migration 8, ES_TERMS below), Hindi (migration 10, HI_TERMS
-// below), Brazilian Portuguese last (migration 11, PT_BR_TERMS below).
+// below), Brazilian Portuguese (migration 11, PT_BR_TERMS below), Korean last
+// (migration 12, KO_TERMS below).
 const TERMS: [term: string, de: string, fr: string, zh: string][] = [
   ["Workspace", "Arbeitsbereich", "Espace de travail", "工作区"],
   ["Database", "Datenbank", "Base de données", "数据库"],
@@ -290,6 +291,41 @@ export const LANGUAGE_NOTES_SEED_PT_BR = [
     lang: "pt-BR",
     note:
       "Brazilian Portuguese (pt-BR), not European: configurações (not definições), tela (not ecrã), arquivo (not ficheiro), link (not ligação), usuário (not utilizador), senha (not palavra-passe), salvar (not guardar), excluir (not eliminar), compartilhar (not partilhar), baixar (not transferir), celular (not telemóvel). Address with “você” and “seu/sua” (Salve suas alterações), never “tu”; ongoing actions in the gerund (Carregando…, not A carregar…). Platform terms as Apple, Google and Microsoft write them for Brazil (Tela de Início, Configurações rápidas, Atividades ao Vivo). Quotes “…” as in the catalogue. There are no plural rules in the code: with a number, prefer forms that fit any count (e.g. “Registros: {0}”).",
+  },
+];
+
+// Korean (migration 12, flowplan#1919): the core terms as
+// flowplan/locales/ko.json renders them.
+const KO_TERMS: Record<string, string> = {
+  Workspace: "워크스페이스",
+  Database: "데이터베이스",
+  Whiteboard: "화이트보드",
+  Journal: "저널",
+  Page: "페이지",
+  Block: "블록",
+  Template: "템플릿",
+  Record: "레코드",
+  Space: "스페이스",
+  Workflow: "워크플로",
+  Task: "작업",
+  Inbox: "수신함",
+  Dashboard: "대시보드",
+  View: "보기",
+  Property: "속성",
+  Look: "스타일",
+  Marketplace: "마켓플레이스",
+  Member: "멤버",
+  Calendar: "캘린더",
+  Tag: "태그",
+};
+
+export const GLOSSARY_SEED_KO = TERMS.map(([term, de]) => ({ lang: "ko", term, translation: KO_TERMS[term], note: `Deutsch: ${de}` }));
+
+export const LANGUAGE_NOTES_SEED_KO = [
+  {
+    lang: "ko",
+    note:
+      "Buttons, menu entries, tabs and headings as nouns without an ending (저장, 페이지 만들기). Messages in 합니다체 (저장했습니다.), instructions with -세요 (이름을 입력하세요.), questions with -할까요?. No 당신 or 귀하: leave the subject out. After a placeholder or a name the particle depends on an unknown last sound: word it without one (“{0} 삭제됨”) or write both, 을(를), 이(가). Counts with a counter: 페이지 {0}개, 사용자 {0}명. Quotes “ ”, ASCII punctuation, correct spacing (할 수 있습니다). reminder = 리마인더, notification = 알림.",
   },
 ];
 

@@ -144,6 +144,14 @@ test("Português (Brasil): counts where a component lists pt-BR, unknown for the
   for (const q of ["repo=flowplan-website", "component=flowplan-app-store"]) assert.equal((await get(`${q}&lang=pt-BR`)).status, 404, q);
 });
 
+test("한국어: counts for the web app, unknown where no component lists ko", async () => {
+  const web = coverage(["flowplan-web"], "ko");
+  assert.ok(web.total > 0);
+  const badge = (await (await get("repo=flowplan&lang=ko&format=json")).json()) as { label: string; message: string };
+  assert.deepEqual([badge.label, badge.message], ["한국어", `${percent(web.done, web.total)} %`]);
+  for (const q of ["repo=flowplan-website", "repo=flowplan-desktop"]) assert.equal((await get(`${q}&lang=ko`)).status, 404, q);
+});
+
 test("escaping, label override and CJK width", async () => {
   const r = await get(`component=flowplan-web&lang=fr&label=${encodeURIComponent('<b>"Fr" & co</b>')}`);
   const body = await r.text();

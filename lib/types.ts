@@ -13,12 +13,13 @@ export type PlaceholderStyle = (typeof PLACEHOLDER_STYLES)[number];
 
 // Every language this tool can translate into: French, Simplified Chinese,
 // Russian, Polish, European and Brazilian Portuguese, Traditional Chinese,
-// Spanish and Hindi. Which of them a component offers is its `targets` list
+// Spanish, Hindi and Korean. Which of them a component offers is its `targets` list
 // in components.json (today every component lists all of them, except that
-// the store listing and the website have no Brazilian Portuguese; Traditional
+// the store listing and the website have no Brazilian Portuguese and Korean
+// is there for the web app only, flowplan#1919; Traditional
 // Chinese: flowplan#1057; Spanish: flowplan#1244; the website's languages:
 // flowplan-website#20).
-export const TARGET_LANGS = ["fr", "zh", "ru", "pl", "pt", "pt-BR", "zh-Hant", "es", "hi"] as const;
+export const TARGET_LANGS = ["fr", "zh", "ru", "pl", "pt", "pt-BR", "zh-Hant", "es", "hi", "ko"] as const;
 export type TargetLang = (typeof TARGET_LANGS)[number];
 export const isTargetLang = (v: unknown): v is TargetLang => (TARGET_LANGS as readonly unknown[]).includes(v);
 // English (the source) and German (the reference) are shown read-only as
@@ -40,6 +41,7 @@ export const LANG_NAMES: Record<ViewLang, { de: string; en: string; native: stri
   "zh-Hant": { de: "Chinesisch (traditionell)", en: "Chinese (Traditional)", native: "繁體中文" },
   es: { de: "Spanisch", en: "Spanish", native: "Español" },
   hi: { de: "Hindi", en: "Hindi", native: "हिन्दी" },
+  ko: { de: "Koreanisch", en: "Korean", native: "한국어" },
 };
 
 // A length limit, counted like flowplan-app's test/store.test.ts: on the
